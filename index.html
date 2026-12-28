@@ -224,14 +224,17 @@ nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}
 <section id="t-conexao" hidden>
 <style>#log{height:240px;overflow:auto;font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.pas{padding-left:22px;max-width:70ch}.pas li{margin-bottom:8px}</style>
 <h2>Conectar o ELM327</h2>
-<p id="amb"></p>
-<div id="botoes" style="display:flex;flex-wrap:wrap;gap:10px;margin:14px 0"><button class="pri" id="cser">Bluetooth clássico (PC ou Mac)</button><button id="cble">Bluetooth BLE</button><button id="desc" hidden>Desconectar</button></div>
-<ol class="pas">
-<li>Com o carro parado, encaixe o adaptador na tomada OBD2 e ligue a ignição.</li>
-<li>Pareie nas configurações de Bluetooth do computador. O nome costuma ser OBDII, e o PIN 1234 ou 0000.</li>
-<li>Abra este arquivo no Chrome ou no Edge, volte a esta aba e escolha o tipo de Bluetooth. Se um não listar o adaptador, tente o outro.</li>
-<li>Escolha o adaptador na lista. O painel testa cada sensor e marca em Todos os dados o que o carro respondeu.</li>
-<li>Ao terminar, retire o adaptador: ligado direto, ele pode descarregar a bateria.</li></ol>
+<p id="amb" role="status" class="pan" style="font-weight:600"></p>
+<div id="botoes" style="display:flex;flex-wrap:wrap;gap:10px;margin:14px 0"><button class="pri" id="cser">Bluetooth clássico (PC ou Mac)</button><button id="cble">Bluetooth BLE (iPhone ou BLE)</button><button id="desc" hidden>Desconectar</button></div>
+<h3>No iPhone</h3><ol class="pas">
+<li>Com o carro parado, encaixe o adaptador e ligue a ignição.</li>
+<li>Se ele aparecer como conectado nos ajustes de Bluetooth, desconecte lá.</li>
+<li>Abra esta página no aplicativo Bluefy. No Safari e no Chrome do iPhone o Bluetooth não é liberado.</li>
+<li>Toque em Conectar ELM327 e escolha o adaptador na lista. Se ele não aparecer, não deve ser BLE: use o computador.</li></ol>
+<h3 style="margin-top:20px">No computador</h3><ol class="pas">
+<li>Pareie nas configurações de Bluetooth. O nome costuma ser OBDII, e o PIN 1234 ou 0000.</li>
+<li>Abra no Chrome ou no Edge e escolha Bluetooth clássico. Se o adaptador não aparecer, tente BLE.</li></ol>
+<p class="mut">Ao terminar, retire o adaptador: ligado direto, ele pode descarregar a bateria.</p>
 <h2>Proteção de somente leitura</h2>
 <p>Todo comando passa por uma lista fechada antes de sair. Só passam a configuração do próprio adaptador e pedidos de leitura (modos 01, 03, 07, 0A e 22). Apagar falhas, gravar, acionar peças ou desbloquear módulos é recusado.</p>
 <div class="cab"><h3>Comandos trocados com o carro</h3></div>
@@ -358,7 +361,7 @@ async function inicia(){
     for(let i=0;i<Math.min(4,a.length)&&vivo;i++)await le(a[ix[m]++%a.length]);
     if(Math.max(...D.map(d=>d.t))===antes){if(++mudo===4)situ('Sem resposta do carro');await new Promise(r=>setTimeout(r,500))}else{if(mudo>=4)situ('Lendo o carro');mudo=0}
   }}
-async function fecha(){vivo=false;const p=porta;porta=null;pend?.('');try{await p?.fecha()}catch{}$('desc').hidden=true;$('cser').hidden=$('cble').hidden=false}
+async function fecha(){vivo=false;const p=porta;porta=null;pend?.('');try{await p?.fecha()}catch{}$('desc').hidden=true;$('cble').hidden=false;$('cser').hidden=CEL&&!temS()}
 async function abreSerial(){
   const p=await navigator.serial.requestPort();await p.open({baudRate:38400});
   const rd=p.readable.getReader(),wr=p.writable.getWriter(),de=new TextDecoder(),en=new TextEncoder();
@@ -367,14 +370,17 @@ async function abreSerial(){
 const SV=[0xfff0,0xffe0,0x18f0,'e7810a71-73ae-499d-8c15-faa9aef0c3f2'];
 async function abreBle(){
   const dv=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:SV}),gt=await dv.gatt.connect();
-  let no,es;for(const s of await gt.getPrimaryServices())for(const c of await s.getCharacteristics()){if(c.properties.notify&&!no)no=c;if((c.properties.write||c.properties.writeWithoutResponse)&&!es)es=c}
+  let no,es,sv=[];try{sv=await gt.getPrimaryServices()}catch{}if(!sv.length)for(const u of SV)try{sv.push(await gt.getPrimaryService(u))}catch{}
+  for(const s of sv)for(const c of await s.getCharacteristics()){if(c.properties.notify&&!no)no=c;if((c.properties.write||c.properties.writeWithoutResponse)&&!es)es=c}
   if(!no||!es)throw new Error('Este aparelho não parece ser um ELM327 BLE.');
   const de=new TextDecoder(),en=new TextEncoder();no.addEventListener('characteristicvaluechanged',e=>chegou(de.decode(e.target.value)));await no.startNotifications();
   dv.addEventListener('gattserverdisconnected',()=>{if(vivo)caiu()});
-  return{escreve:s=>es.properties.writeWithoutResponse?es.writeValueWithoutResponse(en.encode(s)):es.writeValueWithResponse(en.encode(s)),fecha:async()=>gt.disconnect()}}
+  return{escreve:s=>es.properties.writeWithoutResponse&&es.writeValueWithoutResponse?es.writeValueWithoutResponse(en.encode(s)):es.writeValueWithResponse?es.writeValueWithResponse(en.encode(s)):es.writeValue(en.encode(s)),fecha:async()=>gt.disconnect()}}
 async function caiu(){await fecha();situ('Conexão perdida');aviso('A conexão com o adaptador caiu. Conecte de novo quando quiser.')}
 async function conecta(ab){try{porta=await ab();$('cser').hidden=$('cble').hidden=true;$('desc').hidden=false;aviso('Adaptador conectado.');await inicia()}
-  catch(e){if(e.name==='NotFoundError'){aviso('Nenhum adaptador foi escolhido.');return}await fecha();if(modo==='vivo')situ('Falha na conexão');aviso('Não deu para conectar: '+e.message)}}
+  catch(e){if(e.name==='NotFoundError'){aviso('Nenhum adaptador foi escolhido. Se a lista veio vazia, ele pode não ser BLE ou estar conectado em outro aparelho.');return}await fecha();if(modo==='vivo')situ('Falha na conexão');aviso('Não deu para conectar: '+e.message)}}
+const DENTRO=window.top!==window.self,CEL=/iPhone|iPad|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent)),temS=()=>!!navigator.serial,temB=()=>!!navigator.bluetooth;
+const SEMB=CEL?'Este navegador não liberou o Bluetooth. No iPhone, abra este mesmo endereço no aplicativo Bluefy e permita o Bluetooth quando ele pedir.':'Este navegador não tem acesso a Bluetooth. Abra no Chrome ou no Edge do computador.';
 const aviso=t=>$('amb').textContent=t;
 
 /* ---------- falhas ---------- */
@@ -507,17 +513,18 @@ function situ(t){$('pilltxt').textContent=t;$('pilldot').style.background=/^Lend
 function vai(t){if(!$('t-'+t))t='painel';aba=t;for(const s of $$('main>section'))s.hidden=s.id!=='t-'+t;for(const b of $$('#tabs button'))b.setAttribute('aria-selected',b.dataset.t===t);st.set('aba',t);pinta()}
 
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)vai(b.dataset.t)};
-$('bcon').onclick=()=>vai('conexao');$('cen').onchange=()=>{simIni();pinta()};$('jan').onchange=pinta;$('zera').onclick=()=>{zeraV();deriva(0);pinta()};
+$('bcon').onclick=()=>{const a=modo==='sim'&&!porta&&!DENTRO&&temB()&&!temS();vai('conexao');if(a)conecta(abreBle)};$('cen').onchange=()=>{simIni();pinta()};$('jan').onchange=pinta;$('zera').onclick=()=>{zeraV();deriva(0);pinta()};
 $('comb').value=st.get('comb','G');$('preco').value=st.get('preco','');$('comb').onchange=()=>{st.set('comb',$('comb').value);deriva(0);pinta()};$('preco').oninput=()=>{st.set('preco',$('preco').value);deriva(0);pinta()};
 $('busca').oninput=()=>{const q=$('busca').value.toLowerCase();for(const r of $('tb').rows)r.hidden=!r.textContent.toLowerCase().includes(q)};
 $('csv').onclick=async()=>{const t='hora;'+[...HK,'kml'].join(';')+'\n'+H.map(r=>new Date(r.t).toLocaleTimeString('pt-BR')+';'+[...HK,'kml'].map(k=>r[k]==null?'':r[k].toFixed(2).replace('.',',')).join(';')).join('\n');let m='Copiado';try{await navigator.clipboard.writeText(t)}catch{m='Não foi possível copiar'}$('csv').textContent=m;setTimeout(()=>$('csv').textContent='Copiar histórico (CSV)',1800)};
 $('lerdtc').onclick=async()=>{if(modo==='sim')return simDtc();if(!vivo)return;try{await relê()}catch{}};
 let pedeDtc=false;async function relê(){pedeDtc=true}
 const leOrig=le;le=async d=>{if(pedeDtc){pedeDtc=false;await leDtc()}return leOrig(d)};
-$('cser').onclick=()=>conecta(abreSerial);$('cble').onclick=()=>conecta(abreBle);
+$('cser').onclick=()=>temS()?conecta(abreSerial):aviso('Este navegador não abre Bluetooth clássico. Use o Chrome ou o Edge no computador.');$('cble').onclick=()=>temB()?conecta(abreBle):aviso(SEMB);
 $('desc').onclick=async()=>{await fecha();modo='sim';simIni();situ('Simulação');aviso('Desconectado. O painel voltou para a simulação.');pinta()};
-{const q=window.top!==window.self,s='serial'in navigator,b='bluetooth'in navigator;$('cser').hidden=q||!s;$('cble').hidden=q||!b;
- aviso(q?'Dentro do Claude o navegador não libera o Bluetooth, então aqui funciona a simulação. Para ligar no carro, abra o arquivo painel-208.html no Chrome ou no Edge do computador.':s||b?'Este navegador consegue falar com o adaptador.':'Este navegador não tem acesso a Bluetooth. Abra no Chrome ou no Edge do computador.')}
+function ambiente(){if(porta||modo!=='sim')return;const s=temS(),b=temB();$('botoes').hidden=DENTRO;$('cser').hidden=CEL&&!s;
+ aviso(DENTRO?'Dentro do Claude o navegador não libera o Bluetooth, então aqui funciona a simulação.':s?'Bluetooth liberado neste navegador. Escolha o tipo do seu adaptador.':b?'Bluetooth liberado neste navegador. Toque no botão para ver a lista de aparelhos.':SEMB)}
+ambiente();for(const t of[500,1500,3000,6000])setTimeout(()=>{if(temB()!==ambiente.b){ambiente.b=temB();ambiente()}},t);
 pintaCor(st.get('cor','#c3c9cc'));simIni();situ('Simulação');vai(st.get('aba','painel'));
 let ult=Date.now();setInterval(()=>{const t=Date.now(),dt=Math.min(3,(t-ult)/1000);ult=t;agora=t;if(modo==='sim')simPasso(dt,t);deriva(dt);if(modo==='sim'||vivo)grava(t);pinta()},1000);
 setInterval(()=>{if(aba==='painel'&&(item('setaE')||item('setaD')))pintaCarro()},250);
