@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Painel do 208</title>
+<meta name="claude:search" content="Painel OBD2 em português para um hatch compacto 1.6 flex automático, com desenho animado do carro, velocímetro, conta-giros, combustível, óleo, temperaturas, bateria, consumo, falhas e tabela de todos os sensores. Funciona em simulação e lê um adaptador ELM327 por Bluetooth, somente leitura. Também conhecido como car dashboard ou scanner automotivo.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141618);--pan:light-dark(#f3f3f1,#1e2124);--ink:light-dark(#17191b,#f1f1ee);--mut:light-dark(#5b5f63,#a7abae);--line:light-dark(#dcdcd8,#34383c);
+--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--ok:#0aac23;--warn:#fbb315;--crit:#dc3c3d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@supports not (color:light-dark(red,red)){:root{color-scheme:light;--bg:#ffffff;--pan:#f3f3f1;--ink:#17191b;--mut:#5b5f63;--line:#dcdcd8;--s1:#257de0;--s2:#f47230;--s3:#00b894}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+main,header,nav{max-width:1240px;margin-inline:auto;padding-inline:16px}
+h1{font-size:26px;line-height:1.05;margin:0;font-weight:700}h2{font-size:20px;line-height:1.2;margin:32px 0 12px;font-weight:600}h3{font-size:16px;margin:0;font-weight:600}
+p{margin:0 0 10px;max-width:70ch}.mut{color:var(--mut);font-size:14px}
+button,select,input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 14px}
+button{cursor:pointer;font-weight:600}button:hover{border-color:var(--ink)}button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}button:disabled{opacity:1;color:var(--mut);cursor:default;border-style:dashed}
+:focus-visible{outline:3px solid var(--s1);outline-offset:2px}[hidden]{display:none!important}
+.pan{background:var(--pan);border-radius:16px;padding:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding-block:16px 10px}
+header h1{margin-right:auto}
+#pill{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--mut);flex:none;display:inline-block}
+nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none}
+nav button{border-color:transparent;background:none;white-space:nowrap;flex:none}
+nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+</style>
+<header>
+  <h1>Painel do 208</h1>
+  <span id="pill"><i class="dot" id="pilldot"></i><span id="pilltxt">Simulação</span></span>
+  <select id="cen" aria-label="Cenário da simulação">
+    <option value="cidade">Simular: cidade</option><option value="estrada">Simular: estrada</option><option value="parado">Simular: parado, portas abertas</option><option value="quente">Simular: superaquecimento</option>
+  </select>
+  <button class="pri" id="bcon">Conectar ELM327</button>
+</header>
+<nav role="tablist" id="tabs">
+  <button role="tab" data-t="painel">Painel</button><button role="tab" data-t="motor">Motor e câmbio</button><button role="tab" data-t="consumo">Consumo e viagem</button><button role="tab" data-t="falhas">Falhas</button><button role="tab" data-t="dados">Todos os dados</button><button role="tab" data-t="conexao">Conexão</button>
+</nav>
+<main>
+
+<!-- PAINEL -->
+<section id="t-painel">
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:14px}
+.cena{border-radius:18px;overflow:hidden;position:relative;background:#30343b}
+.cena svg{display:block;width:100%;height:100%;min-height:240px}
+#foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ft{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:12px}.ft p{margin:0;flex:1 1 300px}.ft label{border:1px solid var(--line);border-radius:10px;min-height:44px;padding:9px 14px;font-weight:600;cursor:pointer}.ft label:focus-within{outline:3px solid var(--s1)}.ft input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
+.tag{position:absolute;color:#fff;font-size:14px;font-weight:600;bottom:10px;transform:translateX(-50%);white-space:nowrap;background:#16191dd9;border-radius:8px;padding:3px 9px}
+#cores{position:absolute;top:8px;right:8px;display:flex}
+#cores button{min-height:44px;width:36px;padding:0;border:0;background:none;display:grid;place-items:center}
+#cores i{width:20px;height:20px;border-radius:50%;border:2px solid #fff9}#cores [aria-pressed=true] i{border-color:#fff;box-shadow:0 0 0 3px #0008}
+.instr{display:grid;gap:14px}.instr .pan{display:grid;grid-template-columns:1fr auto;align-items:end;gap:2px 10px}
+.big{font-size:clamp(48px,7vw,76px);line-height:.95;font-weight:600;letter-spacing:-.02em}
+.instr svg{grid-column:1/-1;width:100%;height:26px;display:block}
+#alertas{display:grid;gap:6px;margin:14px 0 0}
+.al{display:flex;gap:10px;align-items:center;border-radius:12px;padding:10px 14px;background:var(--pan);font-weight:500}
+.al b{flex:none}
+.niveis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.niv{display:grid;grid-template-rows:auto auto 1fr auto;gap:6px}
+.niv .v{font-size:30px;font-weight:600;line-height:1}.niv .v small{font-size:15px;font-weight:500;color:var(--mut)}
+.tubo{display:flex;gap:8px;height:150px;margin-top:8px}
+.tubo>div:first-child{width:44px;border-radius:12px;background:var(--line);position:relative;overflow:hidden}
+.tubo .f{position:absolute;inset:auto 0 0;background:var(--s1);transition:height .5s}
+.tubo .esc{position:relative;flex:1;font-size:13px;color:var(--mut)}
+.tubo .esc span{position:absolute;left:0;transform:translateY(50%);white-space:nowrap}.tubo .esc span::before{content:"";display:inline-block;width:8px;height:1px;background:var(--mut);vertical-align:middle;margin-right:5px}
+.niv .s{display:flex;gap:7px;align-items:center;font-size:14px}
+@media(max-width:1000px){.niveis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}.instr{grid-template-columns:repeat(2,minmax(0,1fr))}.cena svg{min-height:0;height:auto}#cores{position:static;justify-content:center;padding:2px}#cores button{width:44px}.tag{bottom:56px}}
+@media(max-width:480px){.niveis{grid-template-columns:repeat(2,minmax(0,1fr))}.instr .pan{grid-template-columns:1fr}.big{font-size:46px}}
+</style>
+<div class="hero">
+ <div class="cena">
+ <svg viewBox="0 0 1000 440" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Desenho lateral do carro">
+  <defs>
+   <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f4055"/><stop offset=".65" stop-color="#7d7a8b"/><stop offset="1" stop-color="#d9a78c"/></linearGradient>
+   <linearGradient id="chao" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#474c55"/><stop offset="1" stop-color="#2a2d33"/></linearGradient>
+   <linearGradient id="fx" x1="1" x2="0"><stop offset="0" stop-color="#fff6cf" stop-opacity=".9"/><stop offset="1" stop-color="#fff6cf" stop-opacity="0"/></linearGradient>
+   <linearGradient id="vd" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#9db7c4"/><stop offset=".45" stop-color="#4d626d"/><stop offset="1" stop-color="#26323a"/></linearGradient>
+   <linearGradient id="luz" x1="0" y1="60" x2="0" y2="340" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".12" stop-color="#fff" stop-opacity=".12"/><stop offset=".36" stop-color="#fff" stop-opacity=".02"/><stop offset=".43" stop-color="#fff" stop-opacity=".42"/><stop offset=".5" stop-color="#fff" stop-opacity=".04"/><stop offset=".68" stop-color="#000" stop-opacity=".2"/><stop offset=".82" stop-color="#000" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>
+   <linearGradient id="pontas" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".38"/><stop offset=".09" stop-color="#000" stop-opacity="0"/><stop offset=".9" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></linearGradient>
+   <linearGradient id="vinco" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".3"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+   <linearGradient id="reflexo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".24"/></linearGradient>
+   <linearGradient id="aro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef1f2"/><stop offset="1" stop-color="#8f989d"/></linearGradient>
+   <radialGradient id="sombra"><stop offset="0" stop-color="#000" stop-opacity=".75"/><stop offset=".7" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+   <radialGradient id="vm"><stop offset="0" stop-color="#ff3a30" stop-opacity=".9"/><stop offset="1" stop-color="#ff3a30" stop-opacity="0"/></radialGradient>
+   <path id="corpo" d="M98 340 C84 336 76 324 74 304 C71 282 71 262 76 246 C80 231 90 220 108 211 C156 188 226 172 318 160 C374 122 430 89 500 74 C570 62 664 61 742 69 C792 75 834 84 862 95 C868 98 869 102 871 107 C878 130 890 154 904 178 C916 186 923 198 925 214 C930 242 930 272 925 298 C921 320 913 334 896 340 L856 340 A78 78 0 1 0 716 340 L318 340 A78 78 0 1 0 178 340 Z"/>
+   <path id="jtD" d="M374 164 C420 128 466 104 520 93 C546 88 570 86 592 85 L597 158 C520 160 446 161 374 164Z"/>
+   <path id="jtT" d="M607 85 C660 83 708 86 750 94 L770 153 C716 156 664 157 612 158Z"/>
+   <clipPath id="cD"><use href="#jtD"/></clipPath><clipPath id="cT"><use href="#jtT"/></clipPath><clipPath id="cC"><use href="#corpo"/></clipPath>
+   <g id="roda"><circle r="51" fill="#1a1c1e"/><circle r="33" fill="#6b7176"/><circle r="33" fill="none" stroke="#4b5054" stroke-width="3" stroke-dasharray="3 5"/>
+    <g id="q5"><g id="raio"><path d="M-9 -9 L-17 -47 Q-12 -49 -7 -49 L-2 -14Z M9 -9 L17 -47 Q12 -49 7 -49 L2 -14Z" fill="url(#aro)"/><path d="M-9 -9 L-17 -47 L-14 -48 L-6 -12Z" fill="#fff" opacity=".5"/></g><use href="#raio" transform="rotate(72)"/><use href="#raio" transform="rotate(144)"/><use href="#raio" transform="rotate(216)"/><use href="#raio" transform="rotate(288)"/></g>
+    <circle r="13" fill="#b9c1c5"/><g fill="#40464a"><circle cy="-8" r="1.8"/><circle cx="7.6" cy="-2.5" r="1.8"/><circle cx="4.7" cy="6.5" r="1.8"/><circle cx="-4.7" cy="6.5" r="1.8"/><circle cx="-7.6" cy="-2.5" r="1.8"/></g><circle r="4.5" fill="#6d757a"/></g>
+  </defs>
+  <rect width="1000" height="340" fill="url(#ceu)"/>
+  <path d="M0 250 C140 206 250 238 380 214 S610 190 740 226 S910 206 1000 230 V340 H0Z" fill="#75697b" opacity=".8"/>
+  <path d="M0 292 C160 258 320 284 500 268 S820 262 1000 284 V340 H0Z" fill="#514d5f"/>
+  <rect y="322" width="1000" height="118" fill="url(#chao)"/>
+  <path id="faixa" d="M-200 420 H1300" stroke="#c9c6bd" stroke-width="5" stroke-dasharray="70 60" opacity=".8"/>
+  <ellipse cx="502" cy="371" rx="462" ry="17" fill="url(#sombra)"/>
+  <path id="fxB" d="M104 224 L-60 272 V372 L96 248Z" fill="url(#fx)"/><path id="fxA" d="M104 220 L-60 130 V340 L96 248Z" fill="url(#fx)"/>
+  <!-- caixas de roda -->
+  <circle cx="248" cy="306" r="80" fill="#0b0c0e"/><circle cx="786" cy="306" r="80" fill="#0b0c0e"/><rect x="180" y="318" width="680" height="24" fill="#0b0c0e"/>
+  <!-- lataria -->
+  <use href="#corpo" id="tinta" fill="#c8ced2"/><use href="#corpo" fill="url(#luz)"/><use href="#corpo" fill="url(#pontas)"/>
+  <g clip-path="url(#cC)">
+   <path d="M108 211 C156 188 226 172 318 160 L352 171 C262 182 176 198 116 222Z" fill="#fff" opacity=".28"/>
+   <path d="M150 212 C330 188 640 182 900 196 L900 218 C640 198 340 204 150 226Z" fill="url(#vinco)"/>
+   <path d="M340 318 C420 268 600 258 708 296 L712 326 H340Z" fill="url(#reflexo)"/>
+   <path d="M60 326 C180 320 180 326 330 325 L706 325 C840 326 860 320 940 324 V345 H60Z" fill="#17191b"/><path d="M322 324 H712" stroke="#fff" stroke-opacity=".3" stroke-width="1.5"/>
+   <path d="M70 276 C92 280 118 284 140 292 L150 318 C120 316 96 312 72 304Z" fill="#17191b"/><path d="M76 288 C98 291 122 296 142 304" stroke="#4a5055" stroke-width="2" fill="none"/>
+   <path d="M930 286 C908 290 884 294 872 300 L866 320 H926Z" fill="#17191b"/>
+   <g fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2"><path d="M171 322 A79 79 0 0 1 325 322"/><path d="M709 322 A79 79 0 0 1 863 322"/></g>
+  </g>
+  <!-- cabine e vidros -->
+  <path d="M330 161 C384 123 438 94 503 79 L520 82 C452 98 400 130 356 168Z" fill="#26323a"/><path d="M348 158 C398 124 446 99 500 84" stroke="#a9c0cb" stroke-width="2.5" fill="none" opacity=".6"/>
+  <path d="M352 170 C410 124 462 95 520 85 C610 74 722 77 806 93 C830 99 840 106 836 117 L816 150 C812 157 804 159 794 159 C660 164 500 164 352 170Z" fill="#101315"/>
+  <g fill="#333a40"><path d="M520 160 L510 116 q-2 -14 12 -15 h16 q13 1 13 14 l6 45z"/><path d="M690 158 L684 118 q-1 -13 11 -14 h14 q12 1 13 13 l6 41z"/><path d="M440 162 l24 -30" stroke="#333a40" stroke-width="7" stroke-linecap="round"/></g>
+  <g clip-path="url(#cD)"><g id="gD"><use href="#jtD" fill="url(#vd)" opacity=".9"/><path d="M452 164 L520 84 H556 L488 164Z M500 164 L568 84 H578 L510 164Z" fill="#fff" opacity=".13"/></g></g>
+  <g clip-path="url(#cT)"><g id="gT"><use href="#jtT" fill="url(#vd)" opacity=".9"/><path d="M648 160 L704 80 H734 L678 160Z" fill="#fff" opacity=".13"/></g></g>
+  <path d="M762 98 C788 102 808 108 822 114 L804 146 Q800 151 780 152Z" fill="url(#vd)" opacity=".9"/>
+  <path d="M858 99 L868 104 C875 130 888 154 900 176 L888 175 C872 150 862 124 858 99Z" fill="#26323a"/><path d="M790 80 C822 84 848 91 870 101 L866 108 C840 98 814 90 788 87Z" fill="#101315"/>
+  <!-- recortes -->
+  <g fill="none" stroke="#000" stroke-opacity=".55" stroke-width="2"><path d="M116 218 C180 198 270 184 350 173"/><path d="M320 163 C330 190 326 214 318 236"/></g>
+  <g fill="none" stroke="#0009" stroke-width="2"><path id="lD" d="M362 170 C352 214 352 268 362 316 Q364 322 372 322 H594 Q602 322 602 314 V160"/><path id="lT" d="M602 160 V314 Q602 322 610 322 H704 C702 278 730 244 764 222 C778 208 780 182 774 158"/></g>
+  <g><path d="M530 190 h44 q6 0 6 5 t-6 5 h-44 q-6 0 -6 -5 t6 -5z M704 187 h42 q6 0 6 5 t-6 5 h-42 q-6 0 -6 -5 t6 -5z" fill="#0006"/><path d="M532 189 h40 M706 186 h38" stroke="#fff" stroke-opacity=".65" stroke-width="3" stroke-linecap="round"/></g>
+  <rect x="812" y="186" width="34" height="32" rx="9" fill="none" stroke="#0005" stroke-width="1.8"/>
+  <path d="M384 168 C376 152 382 142 398 140 L424 141 C432 142 434 150 430 160 L424 168Z" fill="var(--tinta)"/><path d="M382 160 C388 166 412 165 431 158 L424 169 L386 169Z" fill="#101315"/><path d="M390 146 Q404 141 424 144" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" fill="none"/>
+  <!-- luzes -->
+  <path d="M82 238 C92 223 122 211 172 204 C168 220 144 234 86 248Z" fill="#15181a"/>
+  <path id="far" d="M90 238 C100 227 124 217 158 211 C150 222 128 232 92 242Z" fill="#dfe6e9"/><g fill="none" stroke="#5a656b" stroke-width="1.6"><circle cx="112" cy="231" r="5.5"/><circle cx="131" cy="224" r="5"/></g>
+  <path id="sF" d="M88 246 C112 242 136 236 154 226 L150 231 C134 241 112 247 88 250Z" fill="#a3764a"/>
+  <path d="M922 200 C904 192 884 190 862 191 C866 208 884 220 927 226Z" fill="#15181a"/><path id="lan" d="M920 204 C904 197 888 195 870 195 C875 206 890 214 925 220Z" fill="#7a1a1c"/><path id="sT" d="M886 199 l14 2 l5 8 l-12 -3z" fill="#a3764a"/>
+  <path id="re" d="M926 229 L902 225 L904 232 L927 236Z" fill="#c9c9c4"/><circle id="fxL" cx="908" cy="208" r="76" fill="url(#vm)" opacity="0"/>
+  <!-- rodas -->
+  <g transform="translate(248 306)"><circle r="66" fill="#131416"/><circle r="60" fill="none" stroke="#2b2e31" stroke-width="2"/><use href="#roda" class="rd"/><circle r="50" fill="none" stroke="url(#aro)" stroke-width="3.5"/></g>
+  <g transform="translate(786 306)"><circle r="66" fill="#131416"/><circle r="60" fill="none" stroke="#2b2e31" stroke-width="2"/><use href="#roda" class="rd"/><circle r="50" fill="none" stroke="url(#aro)" stroke-width="3.5"/></g>
+ </svg>
+ <img id="foto" alt="Foto do seu carro" hidden>
+ <div id="cores" role="group" aria-label="Cor do carro"></div>
+ <span class="tag" style="left:76%" id="tgT">Tanque</span><span class="tag" style="left:25%" id="tgM">Motor</span>
+ </div>
+ <div class="instr">
+  <div class="pan"><span class="big" id="vVel">–</span><span class="mut">km/h</span><svg id="bVel" aria-hidden="true"></svg></div>
+  <div class="pan"><span class="big" id="vRpm">–</span><span class="mut">rpm · marcha <b id="vMar" style="color:var(--ink);font-size:20px">–</b></span><svg id="bRpm" aria-hidden="true"></svg></div>
+ </div>
+</div>
+<div id="alertas" aria-live="polite"></div>
+<div class="ft"><p class="mut"><span id="avsim">Valores simulados até o adaptador ser conectado.</span> <span id="avdes">Desenho de um hatch compacto nas proporções do carro, não é réplica do modelo.</span></p><label>Usar foto do meu carro<input type="file" id="arqf" accept="image/*"></label><button id="semfoto" hidden>Voltar ao desenho</button></div><p class="mut" id="msgf" role="status"></p>
+
+<h2>Níveis e temperaturas</h2>
+<div class="niveis" id="niveis"></div>
+
+<style>
+.gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px}
+.gr figure{margin:0;position:relative}.gr figcaption{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:space-between;align-items:baseline;margin-bottom:6px;font-weight:600}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;font-weight:500;color:var(--mut)}.leg i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}.leg b{color:var(--ink)}
+.gr svg{width:100%;height:170px;display:block;touch-action:pan-y}
+.gr text{fill:var(--mut);font-size:13px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:8px;padding:6px 10px;font-size:13px;white-space:nowrap;z-index:2}
+.cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:32px 0 12px}.cab h2{margin:0}
+</style>
+<div class="cab"><h2>Últimos minutos</h2><select id="jan" aria-label="Período dos gráficos"><option value="60">1 minuto</option><option value="300" selected>5 minutos</option><option value="900">15 minutos</option></select></div>
+<div class="gr" data-g="vel,rpm,temps"></div>
+
+<style>
+.cx{display:grid;grid-template-columns:260px minmax(0,1fr);gap:14px;align-items:start}
+.cx svg{width:100%;max-height:360px;display:block}
+#itens{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:0 28px;align-content:start;margin:0}
+#itens div{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}#itens span{color:var(--mut)}#itens b{font-weight:600;flex:none;display:flex;gap:7px;align-items:center}
+@media(max-width:640px){.cx{grid-template-columns:minmax(0,1fr)}.cx svg{max-height:280px}}
+</style>
+<div id="secIt"><h2>Portas, vidros e luzes</h2>
+<p class="mut" id="notaIt"></p>
+<div class="cx"><div class="pan"><svg viewBox="0 0 300 400" role="img" aria-label="Carro visto de cima com portas e vidros">
+  <g id="topo"></g></svg></div><div id="itens"></div></div></div>
+</section>
+
+<!-- MOTOR -->
+<section id="t-motor" hidden>
+<style>.kp{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:14px}.kp div{display:grid;gap:4px;align-content:space-between}.kp b{font-size:26px;line-height:1.1;font-weight:600}.kp span{font-size:14px;color:var(--mut)}</style>
+<h2>Motor</h2><div class="kp" data-k="carga,borb,pedal,torque,map,iat,avanco,lambda,poil,toil,nivoil,vent"></div>
+<h2>Câmbio automático e rodas</h2><div class="kp" data-k="tatf,marcha,alav,rodaTE,rodaTD,esporte"></div>
+<h2>Elétrica e manutenção</h2><div class="kp" data-k="volt,ibat,soc,alt,odo,revisao"></div>
+<h2>Gráficos</h2><div class="gr" data-g="carga,trim,map,poil,volt,avanco"></div>
+</section>
+
+<!-- CONSUMO -->
+<section id="t-consumo" hidden>
+<h2>Consumo</h2><div class="kp" data-k="kml,lph,media,autonomia,litros,custo"></div>
+<div class="cab"><p class="mut" style="margin:0">Sem sensor de vazão, o consumo é estimado pela pressão do coletor e pela rotação. Compare com a bomba no primeiro abastecimento.</p></div>
+<div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px"><label>Combustível no tanque<br><select id="comb"><option value="G">Gasolina</option><option value="E">Etanol</option></select></label>
+<label>Preço por litro (R$)<br><input id="preco" inputmode="decimal" placeholder="Ex.: 6,29" size="10"></label></div>
+<div class="gr" data-g="kml,comb"></div>
+<div class="cab"><h2>Viagem atual</h2><button id="zera">Zerar viagem</button></div><div class="kp" data-k="vdist,vtemp,vmed,vmax,vpar,vlit"></div>
+</section>
+
+<!-- FALHAS -->
+<section id="t-falhas" hidden>
+<div class="cab"><h2>Códigos de falha</h2><button id="lerdtc">Ler de novo</button></div>
+<div id="dtcs"></div>
+<p class="mut">Esta tela só lê. O comando que apaga códigos (modo 04) está bloqueado no programa.</p>
+<h2>Autotestes de emissões</h2><div class="kp" id="prontos"></div>
+</section>
+
+<!-- DADOS -->
+<section id="t-dados" hidden>
+<style>table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 10px 9px 0;border-bottom:1px solid var(--line);font-size:15px}th{font-size:14px;color:var(--mut);font-weight:500}td.n{font-weight:600;white-space:nowrap}
+@media(max-width:640px){td,th{font-size:14px}.op{display:none}}</style>
+<div class="cab"><h2>Todos os sensores</h2><div style="display:flex;flex-wrap:wrap;gap:8px"><input id="busca" type="search" placeholder="Buscar sensor" aria-label="Buscar sensor"><button id="csv">Copiar histórico (CSV)</button></div></div>
+<table><thead><tr><th>Sensor</th><th>Agora</th><th class="op">Mín.</th><th class="op">Máx.</th><th class="op">Comando</th><th>Situação</th></tr></thead><tbody id="tb"></tbody></table>
+</section>
+
+<!-- CONEXAO -->
+<section id="t-conexao" hidden>
+<style>#log{height:240px;overflow:auto;font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.pas{padding-left:22px;max-width:70ch}.pas li{margin-bottom:8px}</style>
+<h2>Conectar o ELM327</h2>
+<p id="amb"></p>
+<div id="botoes" style="display:flex;flex-wrap:wrap;gap:10px;margin:14px 0"><button class="pri" id="cser">Bluetooth clássico (PC ou Mac)</button><button id="cble">Bluetooth BLE</button><button id="desc" hidden>Desconectar</button></div>
+<ol class="pas">
+<li>Com o carro parado, encaixe o adaptador na tomada OBD2 e ligue a ignição.</li>
+<li>Pareie nas configurações de Bluetooth do computador. O nome costuma ser OBDII, e o PIN 1234 ou 0000.</li>
+<li>Abra este arquivo no Chrome ou no Edge, volte a esta aba e escolha o tipo de Bluetooth. Se um não listar o adaptador, tente o outro.</li>
+<li>Escolha o adaptador na lista. O painel testa cada sensor e marca em Todos os dados o que o carro respondeu.</li>
+<li>Ao terminar, retire o adaptador: ligado direto, ele pode descarregar a bateria.</li></ol>
+<h2>Proteção de somente leitura</h2>
+<p>Todo comando passa por uma lista fechada antes de sair. Só passam a configuração do próprio adaptador e pedidos de leitura (modos 01, 03, 07, 0A e 22). Apagar falhas, gravar, acionar peças ou desbloquear módulos é recusado.</p>
+<div class="cab"><h3>Comandos trocados com o carro</h3></div>
+<div class="pan" id="log" tabindex="0" aria-label="Registro de comandos"></div>
+</section>
+<footer class="mut" style="padding:36px 0 24px">Não opere o painel dirigindo. Os limites de alerta são genéricos e não substituem as luzes do painel do carro. Códigos específicos do modelo: projeto aberto <a href="https://github.com/OBDb/Peugeot-208" style="color:inherit">OBDb</a>.</footer>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i), $$=(s,e=document)=>[...e.querySelectorAll(s)];
+const st={get(k,d){try{return localStorage.getItem('p208.'+k)??d}catch{return d}},set(k,v){try{localStorage.setItem('p208.'+k,v)}catch{}}};
+const fmt=(v,d=0)=>v==null||!isFinite(v)?'–':(+v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+
+/* ---------- sensores ---------- m: 01 padrão, M motor 6A8, C câmbio 6A9 */
+const u16=b=>b[0]*256+b[1], s16=b=>{const v=u16(b);return v>32767?v-65536:v}, u32=b=>((b[0]*256+b[1])*256+b[2])*256+b[3], s32=b=>{const v=u32(b);return v>2147483647?v-4294967296:v};
+const K=273.14, t8=b=>b[0]-40, pc=b=>b[0]*100/255, raw=b=>b[0];
+const D=[
+['rpm','Rotação do motor','rpm',0,'01','0C',2,b=>u16(b)/4,1],['vel','Velocidade','km/h',0,'01','0D',1,raw,1],['carga','Carga do motor','%',0,'01','04',1,pc,1],['map','Pressão do coletor','kPa',0,'01','0B',1,raw,1],
+['tmot','Temperatura do motor (arrefecimento)','°C',0,'01','05',1,t8],['comb','Nível de combustível','%',0,'01','2F',1,pc],['volt','Tensão da bateria','V',1,'01','42',2,b=>u16(b)/1000],
+['borb','Abertura da borboleta','%',0,'01','11',1,pc],['pedal','Pedal do acelerador','%',0,'01','49',1,pc],['iat','Temperatura do ar na admissão','°C',0,'01','0F',1,t8],['amb','Temperatura externa','°C',0,'01','46',1,t8],
+['avanco','Avanço de ignição','°',1,'01','0E',1,b=>b[0]/2-64],['stft','Correção de mistura curta','%',1,'01','06',1,b=>(b[0]-128)*100/128],['ltft','Correção de mistura longa','%',1,'01','07',1,b=>(b[0]-128)*100/128],
+['lambda','Lambda comandado','',2,'01','44',2,b=>u16(b)/32768],['maf','Fluxo de ar (MAF)','g/s',1,'01','10',2,b=>u16(b)/100],['etanol','Etanol no combustível','%',0,'01','52',1,pc],['vazao','Vazão de combustível','L/h',1,'01','5E',2,b=>u16(b)/20],
+['cat','Temperatura do catalisador','°C',0,'01','3C',2,b=>u16(b)/10-40],['baro','Pressão atmosférica','kPa',0,'01','33',1,raw],['cargaabs','Carga absoluta','%',0,'01','43',2,b=>u16(b)*100/255],['o2','Sonda lambda, tensão','V',2,'01','14',2,b=>b[0]/200],['o2b','Sonda pós-catalisador, tensão','V',2,'01','15',2,b=>b[0]/200],
+['ligado','Tempo com motor ligado','min',0,'01','1F',2,b=>u16(b)/60],['kmmil','Distância com luz de injeção acesa','km',0,'01','21',2,u16],['kmapag','Distância desde a última limpeza de falhas','km',0,'01','31',2,u16],['toilstd','Temperatura do óleo (padrão)','°C',0,'01','5C',1,t8],['mil','Luz de injeção e autotestes','',0,'01','01',4,u32],
+['toil','Temperatura do óleo do motor','°C',0,'M','D47D',2,b=>s16(b)/10-K],['poil','Pressão do óleo','bar',1,'M','D429',2,b=>u16(b)/1000],['nivoil','Sensor de nível do óleo','mV',0,'M','D41E',2,b=>s16(b)/5],['torque','Torque indicado','Nm',0,'M','D4D2',2,b=>u16(b)/16],
+['ibat','Corrente da bateria','A',1,'M','D497',4,b=>s32(b)/1024],['soc','Carga da bateria','%',0,'M','D467',2,b=>u16(b)/16],['alt','Carga do alternador','%',0,'M','D4A5',1,raw],['vent','Ventoinha','',0,'M','D42F',1,raw],['tecu','Temperatura da central do motor','°C',0,'M','D435',2,s16],['pac','Pressão do ar-condicionado','bar',1,'M','D421',2,b=>u16(b)/1000],
+['revisao','Distância até a troca de óleo','km',0,'M','D536',2,u16],['odo','Hodômetro','km',0,'C','D802',3,b=>(b[0]*256+b[1])*256+b[2]],
+['tatf','Temperatura do óleo do câmbio','°C',0,'C','D550',1,t8],['marcha','Marcha engatada','',0,'C','D501',1,raw],['alav','Posição da alavanca (código)','',0,'C','D700',1,raw],['freio','Interruptor do freio (código)','',0,'C','D513',1,raw],['esporte','Modo esporte (código)','',0,'C','D503',1,raw],['rodaTE','Roda traseira esquerda','km/h',1,'C','D531',2,b=>u16(b)/100],['rodaTD','Roda traseira direita','km/h',1,'C','D532',2,b=>u16(b)/100]
+].map(([id,nome,un,dec,m,pid,n,f,rap])=>({id,nome,un,dec,m,pid,n,f,rap,v:null,t:0,min:null,max:null,sit:'',err:0}));
+const S=Object.fromEntries(D.map(d=>[d.id,d]));
+let modo='sim', agora=Date.now();
+const val=id=>{const d=S[id];return !d||d.v==null||(modo==='vivo'&&agora-d.t>60000)?null:d.v};
+const pôr=(d,v,t)=>{d.v=v;d.t=t;d.err=0;d.sit='ok';d.min=d.min==null?v:Math.min(d.min,v);d.max=d.max==null?v:Math.max(d.max,v)};
+const limpa=()=>{for(const d of D)Object.assign(d,{v:null,t:0,min:null,max:null,sit:'',err:0});H.length=0;zeraV()};
+
+/* ---------- derivados, histórico, viagem ---------- */
+const TANQUE=47,CIL=1.587; const H=[]; let V={},X={};
+function zeraV(){V={dist:0,temp:0,par:0,max:0,lit:0}}zeraV();
+function deriva(dt){
+  const e=val('etanol'),etan=e!=null?e>60:$('comb').value==='E',rpm=val('rpm'),map=val('map'),vel=val('vel');
+  let maf=val('maf');if(maf==null&&rpm!=null&&map!=null)maf=rpm*map/((val('iat')??30)+273)/120*.8*CIL*28.97/8.314;
+  let l=val('vazao');if(l==null&&maf!=null)l=maf*3600/((etan?8.4:13.2)*(val('lambda')||1)*(etan?809:745));
+  X.lph=l;X.kml=vel>3&&l>.05?Math.min(vel/l,40):null;
+  if(vel!=null){V.dist+=vel*dt/3600;V.temp+=dt;if(vel<1)V.par+=dt;V.max=Math.max(V.max,vel);if(l!=null)V.lit+=l*dt/3600}
+  const c=val('comb');X.litros=c==null?null:c/100*TANQUE;X.media=V.lit>.02&&V.dist>.2?V.dist/V.lit:null;
+  X.autonomia=X.litros!=null&&X.media?X.litros*X.media:null;
+  const p=parseFloat($('preco').value.replace(',','.'));X.custo=p>0&&X.media?p/X.media:null;
+  X.vdist=V.dist;X.vtemp=V.temp/60;X.vmed=V.temp?V.dist/V.temp*3600:null;X.vmax=V.max;X.vpar=V.par/60;X.vlit=V.lit;
+}
+const XD={kml:['Consumo instantâneo','km/L',1],lph:['Vazão estimada','L/h',1],media:['Média da viagem','km/L',1],autonomia:['Autonomia estimada','km',0],litros:['Combustível no tanque','L',0],custo:['Custo por km','R$',2],vdist:['Distância','km',1],vtemp:['Tempo ligado','min',0],vmed:['Velocidade média','km/h',0],vmax:['Velocidade máxima','km/h',0],vpar:['Tempo parado','min',0],vlit:['Combustível gasto','L',2]};
+const HK=['vel','rpm','tmot','toil','tatf','carga','borb','stft','ltft','map','poil','volt','avanco','comb'];
+const grava=t=>{const r={t};for(const k of HK)r[k]=val(k);r.kml=X.kml;H.push(r);if(H.length>900)H.shift()};
+
+/* ---------- itens de carroceria ---------- */
+const IT=[['farolB','Farol baixo','luz'],['farolA','Farol alto','luz'],['setaE','Seta esquerda','luz'],['setaD','Seta direita','luz'],['freioL','Luz de freio','luz'],['reL','Luz de ré','luz'],['vDE','Vidro do motorista','v'],['vDD','Vidro do passageiro','v'],['vTE','Vidro traseiro esq.','v'],['vTD','Vidro traseiro dir.','v'],['pDE','Porta do motorista','p'],['pDD','Porta do passageiro','p'],['pTE','Porta traseira esq.','p'],['pTD','Porta traseira dir.','p'],['mala','Porta-malas','p'],['capo','Capô','p']];
+let B={};
+function item(k){ // null = carro não informa
+  if(modo==='sim'){if(k==='freioL')return B.freioL||sim.freando;return !!B[k]}
+  if(k==='freioL'){const f=val('freio');return f==null?null:f>0}
+  return null}
+
+/* ---------- simulação ---------- */
+const sim={s:0,v:0,ect:58,oil:44,atf:40,fuel:63,freando:false};
+const CID=[0,0,38,42,55,30,0,48,60,46,20,0];
+function simIni(){Object.assign(sim,{s:0,v:0,ect:58,oil:44,atf:40,fuel:63});limpa();const c=$('cen').value;
+  B={farolB:c!=='parado'};if(c==='parado')Object.assign(B,{pDE:true,mala:true,vDE:true,vTD:true});if(c==='cidade')B.vDE=true;
+  const t0=Date.now()-300000;for(let i=0;i<300;i++){simPasso(1,t0+i*1000);agora=t0+i*1000;deriva(1);grava(agora)}
+  simDtc()}
+function simPasso(dt,t){
+  const c=$('cen').value;sim.s+=dt;const s=sim.s;
+  const alvo=c==='parado'?0:c==='cidade'?CID[Math.floor(s/12)%CID.length]:102+9*Math.sin(s/23);
+  const dv=clamp(alvo-sim.v,-11*dt,7*dt);sim.v=Math.max(0,sim.v+dv*(Math.abs(dv)<3?.5:1));const a=dv/dt;sim.freando=a<-4||(sim.v<1&&c==='cidade');
+  const v=sim.v,g=v<18?1:v<32?2:v<46?3:v<64?4:v<84?5:6,r=[0,105,64,46,34,27,22][g],n=Math.sin(s*1.7)*.5+Math.sin(s*.61)*.5;
+  const rpm=v<2?780+n*12:Math.max(1050,v*r+a*60),carga=clamp(20+a*6+v*v*.0028+n*2,12,96),map=clamp(24+carga*.72,24,100);
+  const te=c==='quente'?121:90;sim.ect+=(te-sim.ect)*dt/(c==='quente'?130:95)+n*.03;sim.oil+=((c==='quente'?124:94)-sim.oil)*dt/170;sim.atf+=(80-sim.atf)*dt/210;
+  const W={rpm,vel:v,carga,map,tmot:sim.ect,comb:sim.fuel,volt:14.1+n*.06,borb:clamp(carga*.6,6,90),pedal:clamp(carga*.7-8,0,90),iat:34+n,amb:27,avanco:12+(100-carga)*.16+n*2,stft:n*2.4,ltft:1.6,lambda:1+n*.01,cat:480+carga*2.5,baro:101,cargaabs:carga*.8,o2:.45+n*.35,o2b:.66+n*.02,ligado:s/60,kmmil:0,kmapag:3120,toil:sim.oil,poil:clamp(1+rpm/1000*.95-(sim.oil-80)*.008,.8,4.8),nivoil:1480+n*6,torque:carga*1.45,ibat:3+n*2,soc:88,alt:34+n*4,vent:sim.ect>97?1:0,tecu:46,pac:9+n,revisao:4280,odo:48216+V.dist,tatf:sim.atf,marcha:c==='parado'?0:g,alav:c==='parado'?0:3,freio:sim.freando?1:0,esporte:0,rodaTE:v,rodaTD:v*1.003};
+  for(const k in W)pôr(S[k],W[k],t);
+  deriva(0);sim.fuel-=(X.lph||0)*dt/3600/TANQUE*100;
+}
+
+/* ---------- ELM327 (somente leitura) ---------- */
+const AT=/^AT(Z|E0|L0|S0|H0|CAF1|CFC1|AT1|SP0|DPN|AR|RV|I|ST[0-9A-F]{2}|SH(7DF|7E0|6A8|6A9)|CRA(7E8|688|689))$/, LER=/^(01[0-9A-F]{2}|03|07|0A|22[0-9A-F]{4})$/;
+const permitido=c=>AT.test(c)||LER.test(c);
+let porta=null,buf='',pend=null,vivo=false,cab='';
+function log(s){const l=$('log');l.append(s+'\n');while(l.childNodes.length>400)l.firstChild.remove();l.scrollTop=l.scrollHeight}
+function chegou(txt){buf+=txt;const i=buf.indexOf('>');if(i>=0){const r=buf.slice(0,i);buf='';pend?.(r)}}
+let fila=Promise.resolve();
+function envia(c,ms=2500){
+  if(!permitido(c)){log('BLOQUEADO  '+c);return Promise.reject(new Error('Comando bloqueado: somente leitura'))}
+  const p=fila.then(()=>new Promise((ok,no)=>{
+    if(!porta)return no(new Error('Sem conexão'));
+    buf='';const to=setTimeout(()=>{pend=null;ok('')},ms);
+    pend=r=>{clearTimeout(to);pend=null;log('> '+c+'   '+r.replace(/[\r\n]+/g,' ').trim());ok(r)};
+    porta.escreve(c+'\r').catch(e=>{clearTimeout(to);pend=null;no(e)})}));
+  fila=p.catch(()=>{});return p}
+function linhas(r){ // junta respostas de vários quadros
+  const L=r.toUpperCase().split(/[\r\n]+/).map(x=>x.replace(/\s/g,'')).filter(x=>x&&!/SEARCHING/.test(x));
+  const m=L.filter(x=>/^[0-9A-F]:[0-9A-F]+$/.test(x));
+  if(m.length)return[m.map(x=>x.slice(2)).join('')];
+  return L.filter(x=>/^[0-9A-F]{4,}$/.test(x)&&x.length%2===0)}
+const bytes=h=>(h.match(/../g)||[]).map(x=>parseInt(x,16));
+async function cabec(m){if(cab===m)return;
+  if(m==='01'){await envia('ATSH7DF');await envia('ATAR')}else if(m==='D'){await envia('ATSH7E0');await envia('ATCRA7E8')}
+  else{await envia(m==='M'?'ATSH6A8':'ATSH6A9');await envia(m==='M'?'ATCRA688':'ATCRA689')}cab=m}
+async function le(d){await cabec(d.m);const pre=d.m==='01'?'41'+d.pid:'62'+d.pid,r=await envia((d.m==='01'?'01':'22')+d.pid);
+  const l=linhas(r).find(x=>x.startsWith(pre)),b=l&&bytes(l.slice(pre.length));
+  if(b&&b.length>=d.n)pôr(d,d.f(b),Date.now());else if(++d.err>=2&&d.v==null)d.sit='nao'}
+async function inicia(){
+  limpa();modo='vivo';vivo=true;cab='';situ('Conectando…');dtc=null;
+  for(const c of['ATZ','ATE0','ATL0','ATS0','ATH0','ATAT1','ATSP0'])await envia(c,c==='ATZ'?5000:2500);
+  const m=linhas(await envia('0100',12000)).filter(x=>x.startsWith('4100'));
+  if(!m.length){situ('Carro não respondeu');aviso('O adaptador respondeu, mas o carro não. Confira se a ignição está ligada e tente de novo.');await fecha();return}
+  const sup=new Set();for(let i=0;i<=0xA0;i+=32){const p=i.toString(16).toUpperCase().padStart(2,'0');const q=i?linhas(await envia('01'+p)).filter(x=>x.startsWith('41'+p)):m;
+    if(!q.length)break;for(const x of q)bytes(x.slice(4,12)).forEach((b,j)=>{for(let k=0;k<8;k++)if(b&(128>>k))sup.add(i+j*8+k+1)});if(!sup.has(i+32))break}
+  for(const d of D)if(d.m==='01'&&!sup.has(parseInt(d.pid,16)))d.sit='nao';
+  situ('Lendo o carro');await leDtc();
+  const g={'01':D.filter(d=>d.m==='01'&&!d.rap),M:D.filter(d=>d.m==='M'),C:D.filter(d=>d.m==='C')},ix={'01':0,M:0,C:0};let n=0,mudo=0;
+  while(vivo){
+    const antes=Math.max(...D.map(d=>d.t));
+    for(const d of D.filter(d=>d.rap&&d.sit!=='nao')){if(!vivo)return;await le(d)}
+    const m=['01','M','C'][n++%3],a=g[m].filter(d=>d.sit!=='nao');
+    for(let i=0;i<Math.min(4,a.length)&&vivo;i++)await le(a[ix[m]++%a.length]);
+    if(Math.max(...D.map(d=>d.t))===antes){if(++mudo===4)situ('Sem resposta do carro');await new Promise(r=>setTimeout(r,500))}else{if(mudo>=4)situ('Lendo o carro');mudo=0}
+  }}
+async function fecha(){vivo=false;const p=porta;porta=null;pend?.('');try{await p?.fecha()}catch{}$('desc').hidden=true;$('cser').hidden=$('cble').hidden=false}
+async function abreSerial(){
+  const p=await navigator.serial.requestPort();await p.open({baudRate:38400});
+  const rd=p.readable.getReader(),wr=p.writable.getWriter(),de=new TextDecoder(),en=new TextEncoder();
+  (async()=>{try{for(;;){const{value,done}=await rd.read();if(done)break;chegou(de.decode(value,{stream:true}))}}catch{}if(vivo)caiu()})();
+  return{escreve:s=>wr.write(en.encode(s)),fecha:async()=>{await rd.cancel();rd.releaseLock();wr.releaseLock();await p.close()}}}
+const SV=[0xfff0,0xffe0,0x18f0,'e7810a71-73ae-499d-8c15-faa9aef0c3f2'];
+async function abreBle(){
+  const dv=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:SV}),gt=await dv.gatt.connect();
+  let no,es;for(const s of await gt.getPrimaryServices())for(const c of await s.getCharacteristics()){if(c.properties.notify&&!no)no=c;if((c.properties.write||c.properties.writeWithoutResponse)&&!es)es=c}
+  if(!no||!es)throw new Error('Este aparelho não parece ser um ELM327 BLE.');
+  const de=new TextDecoder(),en=new TextEncoder();no.addEventListener('characteristicvaluechanged',e=>chegou(de.decode(e.target.value)));await no.startNotifications();
+  dv.addEventListener('gattserverdisconnected',()=>{if(vivo)caiu()});
+  return{escreve:s=>es.properties.writeWithoutResponse?es.writeValueWithoutResponse(en.encode(s)):es.writeValueWithResponse(en.encode(s)),fecha:async()=>gt.disconnect()}}
+async function caiu(){await fecha();situ('Conexão perdida');aviso('A conexão com o adaptador caiu. Conecte de novo quando quiser.')}
+async function conecta(ab){try{porta=await ab();$('cser').hidden=$('cble').hidden=true;$('desc').hidden=false;aviso('Adaptador conectado.');await inicia()}
+  catch(e){if(e.name==='NotFoundError'){aviso('Nenhum adaptador foi escolhido.');return}await fecha();if(modo==='vivo')situ('Falha na conexão');aviso('Não deu para conectar: '+e.message)}}
+const aviso=t=>$('amb').textContent=t;
+
+/* ---------- falhas ---------- */
+let dtc=null;
+const DESC={P0217:'Superaquecimento do motor',P0300:'Falha de ignição em vários cilindros',P0301:'Falha de ignição no cilindro 1',P0302:'Falha de ignição no cilindro 2',P0303:'Falha de ignição no cilindro 3',P0304:'Falha de ignição no cilindro 4',P0171:'Mistura pobre',P0172:'Mistura rica',P0420:'Eficiência do catalisador baixa',P0128:'Motor não atinge a temperatura (termostato)',P0135:'Aquecedor da sonda lambda',P0113:'Sensor de temperatura do ar, sinal alto',P0118:'Sensor de temperatura do motor, sinal alto',P0442:'Pequeno vazamento de vapores de combustível',P0562:'Tensão do sistema baixa',P0700:'Falha registrada no câmbio'};
+const cod=(a,b)=>'PCBU'[a>>6]+((a>>4)&3)+(a&15).toString(16).toUpperCase()+b.toString(16).toUpperCase().padStart(2,'0');
+async function leDtc(){const r={};await cabec('D');
+  for(const[c,k]of[['03','conf'],['07','pend'],['0A','perm']]){const pre=(parseInt(c,16)+64).toString(16).toUpperCase(),l=linhas(await envia(c)).find(x=>x.startsWith(pre));
+    if(!l){r[k]=null;continue}const b=bytes(l.slice(2)),o=[];for(let i=1;i+1<b.length&&o.length<b[0];i+=2)if(b[i]||b[i+1])o.push(cod(b[i],b[i+1]));r[k]=o}
+  dtc=r;pintaDtc()}
+function simDtc(){const q=$('cen').value==='quente';dtc={conf:q?['P0217']:[],pend:[],perm:[]};pôr(S.mil,q?0x81076100:0x00076100,Date.now());pintaDtc()}
+function pintaDtc(){const e=$('dtcs');e.replaceChildren();
+  for(const[k,n]of[['conf','Confirmados'],['pend','Pendentes'],['perm','Permanentes']]){const d=document.createElement('div');d.className='al';d.style.marginBottom='8px';const x=dtc?.[k];
+    const i=document.createElement('i');i.className='dot';i.style.background=!x?'var(--mut)':x.length?'var(--crit)':'var(--ok)';const b=document.createElement('b');b.textContent=n;const s=document.createElement('span');
+    s.textContent=!x?'Ainda sem leitura':x.length?x.map(c=>c+' · '+(DESC[c]||'código específico, consulte a oficina')).join('; '):'Nenhum código';d.append(i,b,s);e.append(d)}}
+function pintaPronto(){const v=val('mil');const e=$('prontos');if(v==null){e.textContent='O carro ainda não informou.';return}
+  const b=[v>>>24,(v>>>16)&255,(v>>>8)&255,v&255],o=[['Luz de injeção',b[0]&128?'Acesa':'Apagada']];
+  [['Falhas de ignição',0],['Sistema de combustível',1],['Componentes',2]].forEach(([n,i])=>{if(b[1]&(1<<i))o.push([n,b[1]&(16<<i)?'Incompleto':'Completo'])});
+  ['Catalisador','Catalisador aquecido','Vapores (EVAP)','Ar secundário','','Sonda lambda','Aquecedor da sonda','Comando variável/EGR'].forEach((n,i)=>{if(n&&b[2]&(1<<i))o.push([n,b[3]&(1<<i)?'Incompleto':'Completo'])});
+  e.innerHTML=o.map(([n,s])=>`<div class="pan"><span>${n}</span><b style="font-size:20px">${s}</b></div>`).join('')}
+
+/* ---------- níveis ---------- */
+const NV=[
+ {id:'comb',n:'Combustível',a:0,b:100,e:[[0,'0'],[25,'¼'],[50,'½'],[75,'¾'],[100,'Cheio']],un:'%',s:v=>v<8?['crit','Abasteça já']:v<15?['warn','Reserva']:['ok',fmt(v/100*TANQUE)+' de 47 L']},
+ {id:'tmot',n:'Motor',a:30,b:130,e:[[50,'50°'],[90,'90°'],[110,'110°']],un:'°C',s:v=>v>=115?['crit','Pare com segurança']:v>=106?['warn','Quente']:v<70?['mut','Aquecendo']:['ok','Normal']},
+ {id:'toil',alt:'toilstd',n:'Óleo do motor',a:30,b:150,e:[[60,'60°'],[95,'95°'],[130,'130°']],un:'°C',s:v=>v>=135?['crit','Muito quente']:v>=122?['warn','Quente']:v<65?['mut','Aquecendo']:['ok','Normal']},
+ {id:'poil',n:'Pressão do óleo',a:0,b:6,d:1,e:[[1,'1'],[3,'3'],[5,'5']],un:'bar',s:v=>val('rpm')>1500&&v<1?['crit','Pare com segurança']:val('rpm')>500||v>.5?['ok','Normal']:['mut','Motor desligado']},
+ {id:'tatf',n:'Óleo do câmbio',a:20,b:140,e:[[40,'40°'],[80,'80°'],[120,'120°']],un:'°C',s:v=>v>=125?['crit','Muito quente']:v>=110?['warn','Quente']:v<45?['mut','Aquecendo']:['ok','Normal']},
+ {id:'volt',n:'Bateria',a:10,b:16,d:1,e:[[12,'12'],[13.5,'13,5'],[15,'15']],un:'V',s:v=>v>15.2?['warn','Tensão alta']:val('rpm')>500?v<12.8?['warn','Não está carregando']:['ok','Carregando']:v<11.8?['warn','Baixa']:['ok','Em repouso']}];
+const nval=n=>val(n.id)??(n.alt?val(n.alt):null), cor=s=>s==='mut'?'var(--mut)':`var(--${s})`;
+$('niveis').innerHTML=NV.map((n,i)=>`<div class="pan niv" id="n${i}"><h3>${n.n}</h3><div class="v"></div><div class="tubo"><div><div class="f"></div></div><div class="esc">${n.e.map(([p,l])=>`<span style="bottom:${clamp((p-n.a)/(n.b-n.a)*100,5,94)}%">${l}</span>`).join('')}</div></div><div class="s"><i class="dot"></i><span></span></div></div>`).join('');
+
+/* ---------- vista de cima ---------- */
+$('topo').innerHTML=`<defs><linearGradient id="tl" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".4"/><stop offset=".22" stop-color="#fff" stop-opacity=".25"/><stop offset=".5" stop-color="#fff" stop-opacity=".08"/><stop offset=".78" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient><linearGradient id="tf" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#f2c84b" stop-opacity=".8"/><stop offset="1" stop-color="#f2c84b" stop-opacity="0"/></linearGradient></defs>
+<path id="tFx" d="M90 46 L64 0 H138 L114 38Z M210 46 L236 0 H162 L186 38Z" fill="url(#tf)"/>
+<g fill="#17191b"><rect x="73" y="84" width="12" height="50" rx="5"/><rect x="215" y="84" width="12" height="50" rx="5"/><rect x="73" y="296" width="12" height="50" rx="5"/><rect x="215" y="296" width="12" height="50" rx="5"/></g>
+<path id="tb0" d="M150 30 C186 30 208 42 214 62 C221 86 222 110 221 140 C220 190 221 240 222 290 C223 326 218 352 206 362 C190 371 110 371 94 362 C82 352 77 326 78 290 C79 240 80 190 79 140 C78 110 79 86 86 62 C92 42 114 30 150 30Z" fill="var(--tinta)"/><use href="#tb0" fill="url(#tl)"/>
+<path id="tcapo" d="M98 58 Q150 34 202 58 L206 126 Q150 106 94 126Z" stroke="#0006" stroke-width="1.5"/><path d="M122 52 L116 112 M178 52 L184 112" stroke="#0003" stroke-width="2" fill="none"/>
+<path d="M94 130 Q150 108 206 130 L193 168 Q150 156 107 168Z" fill="#26323a"/><path d="M108 132 Q130 122 152 121 L140 157 L114 162Z" fill="#fff" opacity=".12"/>
+<rect x="108" y="170" width="84" height="138" rx="14" fill="#fff" opacity=".13"/><path d="M110 314 Q150 322 190 314 L196 340 Q150 350 104 340Z" fill="#26323a"/>
+<path d="M78 148 l-15 5 q-4 6 1 11 l14 -3z M222 148 l15 5 q4 6 -1 11 l-14 -3z" fill="var(--tinta)" stroke="#0007"/>
+<path id="tmala" d="M98 343 Q150 354 202 343 L198 364 Q150 370 102 364Z" stroke="#0006" stroke-width="1.5"/><path d="M90 60 Q96 48 112 42 L108 54 Q98 58 92 68Z M210 60 Q204 48 188 42 L192 54 Q202 58 208 68Z" fill="#eef2f3" stroke="#0005"/>
+${[['DE',78,150,1],['TE',78,228,1],['DD',222,150,-1],['TD',222,228,-1]].map(([k,x,y,s])=>`<g id="tp${k}" style="transform-origin:${x}px ${y}px;transition:transform .4s" data-s="${s}"><rect x="${s>0?x-4:x-6}" y="${y}" width="10" height="74" rx="4" fill="var(--tinta)" stroke="#0008" stroke-width="1.5"/></g><rect id="tv${k}" x="${s>0?x+12:x-20}" y="${y+6}" width="8" height="62" rx="4" stroke="#0008" stroke-width="1.5"/>`).join('')}
+<path id="tlE" d="M84 350 q4 10 14 14 h12 v5 q-22 0 -28 -12z"/><path id="tlD" d="M216 350 q-4 10 -14 14 h-12 v5 q22 0 28 -12z"/><circle id="tsE" cx="86" cy="70" r="4.5"/><circle id="tsD" cx="214" cy="70" r="4.5"/>`;
+$('itens').innerHTML=IT.map(([k,n])=>`<div id="i-${k}"><span>${n}</span><b><i class="dot"></i><em style="font-style:normal"></em></b></div>`).join('');
+
+/* ---------- carro ---------- */
+const CORES=[['Branco','#f0f1ef'],['Prata','#c3c9cc'],['Cinza','#7b8389'],['Preto','#33373b'],['Vermelho','#b3202c'],['Azul','#27568f']];
+const pintaCor=h=>{$('tinta').setAttribute('fill',h);document.documentElement.style.setProperty('--tinta',h);$$('#cores button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===h));st.set('cor',h)};
+$('cores').innerHTML=CORES.map(([n,c])=>`<button data-c="${c}" aria-label="${n}" title="${n}"><i style="background:${c}"></i></button>`).join('');
+$('cores').onclick=e=>{const b=e.target.closest('button');if(b)pintaCor(b.dataset.c)};
+const rep=(e,p)=>{e.style.transform=`translateY(${p}px)`};
+for(const i of['gD','gT'])$(i).style.transition='transform .6s';
+function pintaCarro(){
+  const I=Object.fromEntries(IT.map(([k])=>[k,item(k)])),pisca=Date.now()%1000<500;
+  $('fxB').style.display=I.farolB?'':'none';$('fxA').style.display=I.farolA?'':'none';$('tFx').style.display=I.farolB||I.farolA?'':'none';
+  $('far').setAttribute('fill',I.farolB||I.farolA?'#fffbe2':'#aeb7bc');
+  $('lan').setAttribute('fill',I.freioL?'#ff2b2b':I.farolB?'#c9252a':'#7a1a1c');$('fxL').setAttribute('opacity',I.freioL?.8:0);
+  for(const l of['tlE','tlD'])$(l).setAttribute('fill',I.freioL?'#ff2b2b':I.farolB?'#c9252a':'#7a1a1c');
+  $('re').setAttribute('fill',I.reL?'#fff':'#a5a5a0');
+  for(const i of['sF','sT'])$(i).setAttribute('fill',I.setaE&&pisca?'#ffa51f':'#8a6a48');
+  $('tsE').setAttribute('fill',I.setaE&&pisca?'#ffa51f':'#8a6a48');$('tsD').setAttribute('fill',I.setaD&&pisca?'#ffa51f':'#8a6a48');
+  rep($('gD'),I.vDE?82:0);rep($('gT'),I.vTE?78:0);
+  for(const[l,k]of[['lD','pDE'],['lT','pTE']]){$(l).setAttribute('stroke',I[k]?'#ff4b3e':'#0009');$(l).setAttribute('stroke-width',I[k]?5:2)}
+  for(const q of['DE','DD','TE','TD']){const g=$('tp'+q);g.style.transform=I['p'+q]?`rotate(${g.dataset.s*50}deg)`:'';g.firstChild.setAttribute('fill',I['p'+q]?'#ff4b3e':'var(--tinta)');$('tv'+q).setAttribute('fill',I['v'+q]?'var(--bg)':'#3e5058');$('tv'+q).setAttribute('stroke-dasharray',I['v'+q]?'4 3':'')}
+  for(const[e,k]of[['tcapo','capo'],['tmala','mala']])$(e).setAttribute('fill',I[k]?'#ff4b3e':'#0000');
+  for(const[k,,t]of IT){const b=$('i-'+k),v=I[k];b.hidden=v==null;b.querySelector('i').style.background=!v?'var(--line)':t==='luz'?'var(--s1)':'var(--warn)';b.querySelector('em').textContent=t==='luz'?(v?'Acesa':'Apagada').replace(/a$/,/^farol/.test(k)?'o':'a'):/^v|capo|mala/.test(k)?(v?'Aberto':'Fechado'):(v?'Aberta':'Fechada')}
+  $('secIt').hidden=!IT.some(([k])=>I[k]!=null);
+  const c=val('comb'),t=val('tmot');$('tgT').textContent='Tanque '+(c==null?'–':fmt(c)+'%');$('tgM').textContent='Motor '+(t==null?'–':fmt(t)+' °C');
+}
+const parado=matchMedia('(prefers-reduced-motion:reduce)');let ang=0,des=0,ut=0;
+const quadro=t=>{const dt=Math.min(.1,(t-ut)/1000);ut=t;const v=val('vel')||0;if(v>0&&aba==='painel'&&!parado.matches){ang=(ang+Math.min(v,70)*9*dt)%360;des=(des+v*7*dt)%130;for(const r of rodas)r.setAttribute('transform',`rotate(${-ang})`);$('faixa').setAttribute('transform',`translate(${des} 0)`)}requestAnimationFrame(quadro)};
+const rodas=$$('.rd');
+
+/* ---------- foto do carro (fica só neste navegador) ---------- */
+function mostraFoto(u){const f=$('foto');f.hidden=!u;if(u)f.src=u;else f.removeAttribute('src');$('cores').hidden=!!u;$('semfoto').hidden=!u;$('avdes').hidden=!!u}
+$('arqf').onchange=async e=>{const a=e.target.files[0];e.target.value='';if(!a)return;$('msgf').textContent='';
+  try{const u=URL.createObjectURL(a),im=new Image();im.src=u;await im.decode();const k=Math.min(1,1400/im.naturalWidth),c=document.createElement('canvas');c.width=im.naturalWidth*k;c.height=im.naturalHeight*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);const d=c.toDataURL('image/jpeg',.82);mostraFoto(d);st.set('foto',d)}
+  catch{$('msgf').textContent='Não consegui abrir essa imagem. Use uma foto JPG ou PNG.'}};
+$('semfoto').onclick=()=>{mostraFoto('');st.set('foto','')};mostraFoto(st.get('foto',''));
+
+/* ---------- gráficos ---------- */
+const G={vel:['Velocidade','km/h',0,[['vel','Velocidade']],0,60],rpm:['Rotação','rpm',0,[['rpm','Rotação']],0,3000],temps:['Temperaturas','°C',0,[['tmot','Motor'],['toil','Óleo'],['tatf','Câmbio']],null,20],
+carga:['Carga e borboleta','%',0,[['carga','Carga'],['borb','Borboleta']],0,100],trim:['Correção de mistura','%',1,[['stft','Curta'],['ltft','Longa']],null,10],map:['Pressão do coletor','kPa',0,[['map','Coletor']],0,100],poil:['Pressão do óleo','bar',1,[['poil','Óleo']],0,5],volt:['Tensão da bateria','V',1,[['volt','Bateria']],null,2],avanco:['Avanço de ignição','°',1,[['avanco','Avanço']],null,20],kml:['Consumo instantâneo','km/L',1,[['kml','Consumo']],0,20],comb:['Nível de combustível','%',1,[['comb','Tanque']],null,4]};
+const cs=['var(--s1)','var(--s2)','var(--s3)'];const graf=[];
+for(const c of $$('[data-g]'))for(const k of c.dataset.g.split(',')){const g=G[k],f=document.createElement('figure');f.className='pan';
+  f.innerHTML=`<figcaption><span>${g[0]} <span class="mut">${g[1]}</span></span><span class="leg">${g[3].map(([,n],i)=>`<span>${g[3].length>1?`<i style="background:${cs[i]}"></i>${n} `:''}<b></b></span>`).join('')}</span></figcaption><svg role="img" aria-label="Gráfico: ${g[0]}"></svg><div class="tip" hidden></div>`;c.append(f);
+  const o={g,f,svg:f.querySelector('svg'),tip:f.querySelector('.tip'),mx:null};graf.push(o);
+  o.svg.onpointermove=e=>{o.mx=e.offsetX;desenha(o)};o.svg.onpointerleave=()=>{o.mx=null;o.tip.hidden=true;desenha(o)}}
+function desenha(o){const w=o.svg.clientWidth,h=170;if(!w)return;const[,un,dec,ser,piso,vao]=o.g,J=+$('jan').value,t1=H.length?H.at(-1).t:Date.now(),t0=t1-J*1000,R=H.filter(r=>r.t>=t0);
+  const vs=R.flatMap(r=>ser.map(([k])=>r[k])).filter(v=>v!=null);const L=46,X1=w-8,Y0=h-24,Y1=8;
+  ser.forEach(([k],i)=>o.f.querySelectorAll('.leg b')[i].textContent=fmt(R.at(-1)?.[k],dec));
+  if(!vs.length){o.svg.innerHTML=`<text x="${w/2}" y="${h/2}" text-anchor="middle">Sem leitura deste sensor</text>`;return}
+  let a=piso??Math.min(...vs),b=Math.max(...vs);if(b-a<vao){if(piso!=null)b=a+vao;else{const m=(a+b)/2;a=m-vao/2;b=m+vao/2}}
+  const br=(b-a)/3,mg=10**Math.floor(Math.log10(br)),ps=[1,2,2.5,5,10].map(x=>x*mg).find(x=>x>=br);a=Math.floor(a/ps+1e-9)*ps;b=Math.ceil(b/ps-1e-9)*ps;const pd=ps%1?(ps*10%1?2:1):0;
+  const x=t=>L+(t-t0)/(J*1000)*(X1-L),y=v=>Y0-(v-a)/(b-a)*(Y0-Y1);let s='';
+  for(let v=a;v<=b+ps/9;v+=ps)s+=`<line x1="${L}" x2="${X1}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${fmt(v,pd)}</text>`;
+  s+=`<text x="${L}" y="${h-5}">há ${J/60} min</text><text x="${X1}" y="${h-5}" text-anchor="end">agora</text>`;
+  const N=Math.max(1,Math.floor(R.length/300));
+  ser.forEach(([k],i)=>{let p='',m=1;R.forEach((r,j)=>{if(j%N&&j<R.length-1)return;if(r[k]==null){m=1;return}p+=(m?'M':'L')+x(r.t).toFixed(1)+' '+y(r[k]).toFixed(1);m=0});s+=`<path d="${p}" fill="none" stroke="${cs[i]}" stroke-width="2" stroke-linejoin="round"/>`});
+  if(o.mx!=null&&R.length){const r=R.reduce((q,z)=>Math.abs(x(z.t)-o.mx)<Math.abs(x(q.t)-o.mx)?z:q);s+=`<line x1="${x(r.t)}" x2="${x(r.t)}" y1="${Y1}" y2="${Y0}" stroke="var(--mut)"/>`;ser.forEach(([k],i)=>{if(r[k]!=null)s+=`<circle cx="${x(r.t)}" cy="${y(r[k])}" r="4.5" fill="${cs[i]}" stroke="var(--pan)" stroke-width="2"/>`});
+    o.tip.hidden=false;o.tip.innerHTML=ser.map(([k,n])=>`<b>${fmt(r[k],dec)} ${un}</b> ${n}`).join('<br>')+'<br>'+new Date(r.t).toLocaleTimeString('pt-BR');o.tip.style.top='44px';o.tip.style.left=clamp(x(r.t)+24,8,Math.max(8,o.f.clientWidth-o.tip.offsetWidth-8))+'px'}
+  o.svg.innerHTML=s}
+function barra(id,v,max,verm,passo){const e=$(id),w=e.clientWidth;if(!w)return;let s=`<rect width="${w}" height="10" rx="5" fill="var(--line)"/>`;if(verm)s+=`<rect x="${verm/max*w}" width="${w-verm/max*w}" height="10" rx="5" fill="var(--crit)" opacity=".45"/>`;
+  s+=`<rect width="${clamp((v||0)/max,0,1)*w}" height="10" rx="5" fill="${verm&&v>verm?'var(--crit)':'var(--s1)'}"/>`;if(w<230&&max===200)passo=100;for(let i=0;i<=max;i+=passo)s+=`<text x="${i/max*w}" y="25" font-size="13" fill="var(--mut)" text-anchor="${i?i===max?'end':'middle':'start'}">${max>1000?i/1000:i}</text>`;e.innerHTML=s}
+
+/* ---------- pintura ---------- */
+for(const e of $$('[data-k]'))e.innerHTML=e.dataset.k.split(',').map(k=>`<div class="pan"><span>${XD[k]?.[0]??S[k].nome}</span><b data-v="${k}"></b></div>`).join('');
+const texto=k=>{if(XD[k]){const[,u,d]=XD[k];return X[k]==null?'–':u==='R$'?'R$ '+fmt(X[k],d):fmt(X[k],d)+' '+u}const d=S[k],v=val(k);
+  if(v==null)return'–';if(k==='vent')return v?'Ligada':'Desligada';if(k==='marcha')return v===0?'0 (P/N)':fmt(v);if(k==='mil')return v>>>31?'Acesa':'Apagada';return fmt(v,d.dec)+(d.un?' '+d.un:'')};
+$('tb').innerHTML=D.map(d=>`<tr data-r="${d.id}"><td>${d.nome}</td><td class="n"></td><td class="op"></td><td class="op"></td><td class="op">${d.m==='01'?'01 '+d.pid:'22 '+d.pid+(d.m==='M'?' · motor':' · câmbio')}</td><td></td></tr>`).join('');
+function alertas(){const o=[];for(const n of NV){const v=nval(n);if(v==null)continue;const[s,t]=n.s(v);if(s==='crit'||s==='warn')o.push([s,`${n.n}: ${fmt(v,n.d||0)} ${n.un}. ${t}.`])}
+  if(val('vel')>5&&IT.some(([k,,t])=>t==='p'&&item(k)))o.push(['crit','Porta, capô ou porta-malas aberto com o carro andando.']);
+  if(dtc?.conf?.length)o.push(['warn','Falha registrada: '+dtc.conf.join(', ')+'. Veja a aba Falhas.']);
+  if(modo==='vivo'&&!D.some(d=>val(d.id)!=null))o.push(['mut','Aguardando as primeiras leituras do carro.']);
+  const sg=o.map(x=>x.join()).join('|');if(alertas.u===sg)return;alertas.u=sg;
+  const N={crit:'Crítico',warn:'Atenção',mut:'Aguarde',ok:'Tudo certo'};$('alertas').innerHTML=(o.length?o:[['ok','Nenhum alerta nas leituras disponíveis.']]).map(([s,t])=>`<div class="al"><i class="dot" style="background:${cor(s)}"></i><b>${N[s]}</b><span>${t}</span></div>`).join('')}
+let aba='painel';
+function pinta(){
+  if(aba==='painel'){$('vVel').textContent=fmt(val('vel'));$('vRpm').textContent=fmt(val('rpm')==null?null:Math.round(val('rpm')/10)*10);const m=val('marcha');$('vMar').textContent=m==null?'–':m===0?'P/N':fmt(m);
+    barra('bVel',val('vel'),200,0,40);barra('bRpm',val('rpm'),7000,6000,1000);alertas();pintaCarro();
+    NV.forEach((n,i)=>{const e=$('n'+i),v=nval(n),[s,t]=v==null?['mut','Sem leitura']:n.s(v);e.querySelector('.v').innerHTML=fmt(v,n.d||0)+` <small>${n.un}</small>`;const f=e.querySelector('.f');f.style.height=v==null?0:clamp((v-n.a)/(n.b-n.a)*100,2,100)+'%';f.style.background=s==='crit'||s==='warn'?cor(s):'var(--s1)';e.querySelector('.s i').style.background=cor(s);e.querySelector('.s span').textContent=t})}
+  if(aba==='falhas')pintaPronto();
+  if(aba==='dados')for(const d of D){const r=$('tb').querySelector(`[data-r=${d.id}]`).cells;r[1].textContent=texto(d.id);const nm=d.id!=='mil'&&d.min!=null;r[2].textContent=nm?fmt(d.min,d.dec):'–';r[3].textContent=nm?fmt(d.max,d.dec):'–';r[5].textContent=modo==='sim'?(d.v==null?'A testar':'Simulado'):d.sit==='nao'?'Não disponível':d.v==null?'Testando':val(d.id)==null?'Sem resposta':'Lido'}
+  for(const b of $$(`#t-${aba} [data-v]`))b.textContent=texto(b.dataset.v);
+  for(const o of graf)if(!o.f.closest('section').hidden)desenha(o)}
+function situ(t){$('pilltxt').textContent=t;$('pilldot').style.background=/^Lendo/.test(t)?'var(--ok)':/^Simul/.test(t)?'var(--s1)':/^Conect/.test(t)?'var(--warn)':'var(--crit)';
+  const s=modo==='sim';$('cen').hidden=!s;$('avsim').hidden=!s;$('bcon').textContent=s?'Conectar ELM327':'Ver conexão';
+  $('notaIt').textContent=s?'Somente exibição, com estados simulados. Conectado ao carro, aparece aqui apenas o que ele informar.':'Aparece aqui apenas o que o carro informa. O código do freio ainda precisa ser conferido.'}
+function vai(t){if(!$('t-'+t))t='painel';aba=t;for(const s of $$('main>section'))s.hidden=s.id!=='t-'+t;for(const b of $$('#tabs button'))b.setAttribute('aria-selected',b.dataset.t===t);st.set('aba',t);pinta()}
+
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)vai(b.dataset.t)};
+$('bcon').onclick=()=>vai('conexao');$('cen').onchange=()=>{simIni();pinta()};$('jan').onchange=pinta;$('zera').onclick=()=>{zeraV();deriva(0);pinta()};
+$('comb').value=st.get('comb','G');$('preco').value=st.get('preco','');$('comb').onchange=()=>{st.set('comb',$('comb').value);deriva(0);pinta()};$('preco').oninput=()=>{st.set('preco',$('preco').value);deriva(0);pinta()};
+$('busca').oninput=()=>{const q=$('busca').value.toLowerCase();for(const r of $('tb').rows)r.hidden=!r.textContent.toLowerCase().includes(q)};
+$('csv').onclick=async()=>{const t='hora;'+[...HK,'kml'].join(';')+'\n'+H.map(r=>new Date(r.t).toLocaleTimeString('pt-BR')+';'+[...HK,'kml'].map(k=>r[k]==null?'':r[k].toFixed(2).replace('.',',')).join(';')).join('\n');let m='Copiado';try{await navigator.clipboard.writeText(t)}catch{m='Não foi possível copiar'}$('csv').textContent=m;setTimeout(()=>$('csv').textContent='Copiar histórico (CSV)',1800)};
+$('lerdtc').onclick=async()=>{if(modo==='sim')return simDtc();if(!vivo)return;try{await relê()}catch{}};
+let pedeDtc=false;async function relê(){pedeDtc=true}
+const leOrig=le;le=async d=>{if(pedeDtc){pedeDtc=false;await leDtc()}return leOrig(d)};
+$('cser').onclick=()=>conecta(abreSerial);$('cble').onclick=()=>conecta(abreBle);
+$('desc').onclick=async()=>{await fecha();modo='sim';simIni();situ('Simulação');aviso('Desconectado. O painel voltou para a simulação.');pinta()};
+{const q=window.top!==window.self,s='serial'in navigator,b='bluetooth'in navigator;$('cser').hidden=q||!s;$('cble').hidden=q||!b;
+ aviso(q?'Dentro do Claude o navegador não libera o Bluetooth, então aqui funciona a simulação. Para ligar no carro, abra o arquivo painel-208.html no Chrome ou no Edge do computador.':s||b?'Este navegador consegue falar com o adaptador.':'Este navegador não tem acesso a Bluetooth. Abra no Chrome ou no Edge do computador.')}
+pintaCor(st.get('cor','#c3c9cc'));simIni();situ('Simulação');vai(st.get('aba','painel'));
+let ult=Date.now();setInterval(()=>{const t=Date.now(),dt=Math.min(3,(t-ult)/1000);ult=t;agora=t;if(modo==='sim')simPasso(dt,t);deriva(dt);if(modo==='sim'||vivo)grava(t);pinta()},1000);
+setInterval(()=>{if(aba==='painel'&&(item('setaE')||item('setaD')))pintaCarro()},250);
+const roG=new ResizeObserver(()=>pinta());roG.observe($('tabs'));requestAnimationFrame(quadro);
+}
+</script>
+</body>
+</html>
