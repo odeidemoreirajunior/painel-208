@@ -8,19 +8,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141618);--pan:light-dark(#f3f3f1,#1e2124);--ink:light-dark(#17191b,#f1f1ee);--mut:light-dark(#5b5f63,#a7abae);--line:light-dark(#dcdcd8,#34383c);
+:root{color-scheme:light dark;--bg:light-dark(#eceef0,#131517);--pan:light-dark(#ffffff,#1e2124);--ink:light-dark(#17191b,#f1f1ee);--mut:light-dark(#5b5f63,#a7abae);--line:light-dark(#d9dcdf,#34383c);
 --s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--ok:#0aac23;--warn:#fbb315;--crit:#dc3c3d}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-@supports not (color:light-dark(red,red)){:root{color-scheme:light;--bg:#ffffff;--pan:#f3f3f1;--ink:#17191b;--mut:#5b5f63;--line:#dcdcd8;--s1:#257de0;--s2:#f47230;--s3:#00b894}}
+@supports not (color:light-dark(red,red)){:root{color-scheme:light;--bg:#eceef0;--pan:#ffffff;--ink:#17191b;--mut:#5b5f63;--line:#dcdcd8;--s1:#257de0;--s2:#f47230;--s3:#00b894}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
 main,header,nav{max-width:1240px;margin-inline:auto;padding-inline:16px}
 h1{font-size:26px;line-height:1.05;margin:0;font-weight:700}h2{font-size:20px;line-height:1.2;margin:32px 0 12px;font-weight:600}h3{font-size:16px;margin:0;font-weight:600}
 p{margin:0 0 10px;max-width:70ch}.mut{color:var(--mut);font-size:14px}
-button,select,input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 14px}
+button,select,input{font:inherit;color:var(--ink);background:var(--pan);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 14px}
 button{cursor:pointer;font-weight:600}button:hover{border-color:var(--ink)}button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}button:disabled{opacity:1;color:var(--mut);cursor:default;border-style:dashed}
 :focus-visible{outline:3px solid var(--s1);outline-offset:2px}[hidden]{display:none!important}
-.pan{background:var(--pan);border-radius:16px;padding:16px}
+.pan{background:var(--pan);border-radius:18px;padding:16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -51,36 +51,37 @@ nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}
 <!-- PAINEL -->
 <section id="t-painel">
 <style>
-.hero{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:14px}
-.cena{border-radius:18px;overflow:hidden;position:relative;background:#30343b}
-.cena svg{display:block;width:100%;height:100%;min-height:240px}
-#foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ft{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:12px}.ft p{margin:0;flex:1 1 300px}.ft label{border:1px solid var(--line);border-radius:10px;min-height:44px;padding:9px 14px;font-weight:600;cursor:pointer}.ft label:focus-within{outline:3px solid var(--s1)}.ft input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
-.tag{position:absolute;color:#fff;font-size:14px;font-weight:600;bottom:10px;transform:translateX(-50%);white-space:nowrap;background:#16191dd9;border-radius:8px;padding:3px 9px}
-#cores{position:absolute;top:8px;right:8px;display:flex}
-#cores button{min-height:44px;width:36px;padding:0;border:0;background:none;display:grid;place-items:center}
-#cores i{width:20px;height:20px;border-radius:50%;border:2px solid #fff9}#cores [aria-pressed=true] i{border-color:#fff;box-shadow:0 0 0 3px #0008}
-.instr{display:grid;gap:14px}.instr .pan{display:grid;grid-template-columns:1fr auto;align-items:end;gap:2px 10px}
-.big{font-size:clamp(48px,7vw,76px);line-height:.95;font-weight:600;letter-spacing:-.02em}
-.instr svg{grid-column:1/-1;width:100%;height:26px;display:block}
-#alertas{display:grid;gap:6px;margin:14px 0 0}
-.al{display:flex;gap:10px;align-items:center;border-radius:12px;padding:10px 14px;background:var(--pan);font-weight:500}
-.al b{flex:none}
-.niveis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
-.niv{display:grid;grid-template-rows:auto auto 1fr auto;gap:6px}
-.niv .v{font-size:30px;font-weight:600;line-height:1}.niv .v small{font-size:15px;font-weight:500;color:var(--mut)}
-.tubo{display:flex;gap:8px;height:150px;margin-top:8px}
-.tubo>div:first-child{width:44px;border-radius:12px;background:var(--line);position:relative;overflow:hidden}
-.tubo .f{position:absolute;inset:auto 0 0;background:var(--s1);transition:height .5s}
-.tubo .esc{position:relative;flex:1;font-size:13px;color:var(--mut)}
-.tubo .esc span{position:absolute;left:0;transform:translateY(50%);white-space:nowrap}.tubo .esc span::before{content:"";display:inline-block;width:8px;height:1px;background:var(--mut);vertical-align:middle;margin-right:5px}
-.niv .s{display:flex;gap:7px;align-items:center;font-size:14px}
-@media(max-width:1000px){.niveis{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}.instr{grid-template-columns:repeat(2,minmax(0,1fr))}.cena svg{min-height:0;height:auto}#cores{position:static;justify-content:center;padding:2px}#cores button{width:44px}.tag{bottom:56px}.comfoto .tag{bottom:6px;font-size:13px;padding:1px 8px}.comfoto svg{aspect-ratio:2/1}}
-@media(max-width:480px){.niveis{grid-template-columns:repeat(2,minmax(0,1fr))}.instr .pan{grid-template-columns:1fr}.big{font-size:46px}}
+.studio{border-radius:20px;overflow:hidden;color:#17191b;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.7fr) minmax(0,1fr);background:#dfe1e3}
+.studio>.mL{background:linear-gradient(#d9d9d9 0.0%,#d4d4d4 8.3%,#d3d3d3 16.7%,#cecece 25.0%,#cdcdcd 33.3%,#d2d2d2 41.7%,#dedede 50.0%,#dedede 58.3%,#fbfbfb 66.7%,#fafafa 75.0%,#eaeaea 83.3%,#d1d1d1 91.7%,#bebebe 100.0%)}.studio>.mR{background:linear-gradient(#e7e7e7 0.0%,#e6e6e6 8.3%,#e5e5e5 16.7%,#e3e3e3 25.0%,#e3e3e3 33.3%,#e3e3e3 41.7%,#e4e4e4 50.0%,#e1e1e1 58.3%,#e6e6e6 66.7%,#eaeaea 75.0%,#e6e6e6 83.3%,#dddddd 91.7%,#d2d2d2 100.0%)}
+.mos{display:grid;place-items:center;padding:8px}.mos svg{width:100%;max-width:270px;display:block}.mos text{font-family:inherit}
+.cena{position:relative;aspect-ratio:1340/610;order:0;background:linear-gradient(#d9d9d9 0.0%,#d4d4d4 8.3%,#d3d3d3 16.7%,#cecece 25.0%,#cdcdcd 33.3%,#d2d2d2 41.7%,#dedede 50.0%,#dedede 58.3%,#fbfbfb 66.7%,#fafafa 75.0%,#eaeaea 83.3%,#d1d1d1 91.7%,#bebebe 100.0%) 0 0/50% 100% no-repeat,linear-gradient(#e7e7e7 0.0%,#e6e6e6 8.3%,#e5e5e5 16.7%,#e3e3e3 25.0%,#e3e3e3 33.3%,#e3e3e3 41.7%,#e4e4e4 50.0%,#e1e1e1 58.3%,#e6e6e6 66.7%,#eaeaea 75.0%,#e6e6e6 83.3%,#dddddd 91.7%,#d2d2d2 100.0%) 100% 0/50% 100% no-repeat}
+.cena>svg{position:absolute;inset:0;width:100%;height:100%}#des{transform:scaleX(-1)}
+#real [data-f]{opacity:0;transition:opacity .25s}#real [data-f].on{opacity:1}
+#real{-webkit-mask:linear-gradient(90deg,#0000,#000 1.4%,#000 98.6%,#0000);mask:linear-gradient(90deg,#0000,#000 1.4%,#000 98.6%,#0000)}.studio.liso>*{background-image:none}.studio.liso>.cena{background:none}
+#foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#abertos{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px 14px;background:#17191b;color:#fff;font-size:14px;font-weight:600}
+#abertos span{display:inline-flex;align-items:center;gap:7px}#abertos .dot{background:var(--warn)}
+#cores{position:absolute;top:4px;left:50%;transform:translateX(-50%);display:flex}
+#cores button{min-height:44px;width:40px;padding:0;border:0;background:none;display:grid;place-items:center}
+#cores i{width:20px;height:20px;border-radius:50%;border:2px solid #0004}#cores [aria-pressed=true] i{box-shadow:0 0 0 2px #fff,0 0 0 4px #17191b}
+#alertas{display:grid;gap:6px;margin:12px 0 0}
+.al{display:flex;gap:10px;align-items:center;border-radius:14px;padding:12px 16px;background:var(--pan);font-weight:500}.al b{flex:none}
+.niveis{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
+.niv{flex:1 1 150px;border-radius:18px;display:grid;gap:10px;align-content:space-between}.niv:first-child{flex:2 1 310px}
+.niv h3{font-size:15px;color:var(--mut);font-weight:500}.niv .v{font-size:34px;font-weight:600;line-height:1;letter-spacing:-.01em}.niv .v small{font-size:15px;font-weight:500;color:var(--mut);letter-spacing:0}
+.zona{position:relative;height:10px;display:flex;gap:2px}.zona>i{height:100%;border-radius:3px;opacity:.3}.zona>i.on{opacity:1}
+.zona>u{position:absolute;top:-5px;width:6px;height:20px;margin-left:-3px;border-radius:4px;background:var(--ink);box-shadow:0 0 0 2px var(--pan);transition:left .5s}
+.seg{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}.seg i{height:26px;border-radius:5px;background:var(--line)}
+.esc{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.niv .s{display:flex;gap:7px;align-items:center;font-size:14px;font-weight:600}
+.ft{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:14px}.ft p{margin:0;flex:1 1 300px}.ft label{background:var(--pan);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:9px 14px;font-weight:600;cursor:pointer}.ft label:focus-within{outline:3px solid var(--s1)}.ft input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
+@media(min-width:940px){.niveis{flex-wrap:nowrap}.niv{flex-basis:120px}.niv:first-child{flex-basis:220px}}
+@media(max-width:940px){.studio{grid-template-columns:repeat(2,minmax(0,1fr))}.cena{grid-column:1/-1;order:-1}.studio>.mos{background:#dfe1e3}.mos svg{max-width:230px}}
 </style>
-<div class="hero">
+<div class="studio">
+ <div class="mos mL"><svg id="gVel" viewBox="0 0 220 188" role="img" aria-label="Velocímetro"></svg></div>
  <div class="cena">
- <svg viewBox="0 0 1000 440" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Desenho lateral do carro">
+ <svg id="des" viewBox="18 -34 966 440" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Desenho lateral do carro">
   <defs>
    <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f4055"/><stop offset=".65" stop-color="#7d7a8b"/><stop offset="1" stop-color="#d9a78c"/></linearGradient>
    <linearGradient id="chao" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#474c55"/><stop offset="1" stop-color="#2a2d33"/></linearGradient>
@@ -101,11 +102,6 @@ nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}
     <g id="q5"><g id="raio"><path d="M-9 -9 L-17 -47 Q-12 -49 -7 -49 L-2 -14Z M9 -9 L17 -47 Q12 -49 7 -49 L2 -14Z" fill="url(#aro)"/><path d="M-9 -9 L-17 -47 L-14 -48 L-6 -12Z" fill="#fff" opacity=".5"/></g><use href="#raio" transform="rotate(72)"/><use href="#raio" transform="rotate(144)"/><use href="#raio" transform="rotate(216)"/><use href="#raio" transform="rotate(288)"/></g>
     <circle r="13" fill="#b9c1c5"/><g fill="#40464a"><circle cy="-8" r="1.8"/><circle cx="7.6" cy="-2.5" r="1.8"/><circle cx="4.7" cy="6.5" r="1.8"/><circle cx="-4.7" cy="6.5" r="1.8"/><circle cx="-7.6" cy="-2.5" r="1.8"/></g><circle r="4.5" fill="#6d757a"/></g>
   </defs>
-  <rect width="1000" height="340" fill="url(#ceu)"/>
-  <path d="M0 250 C140 206 250 238 380 214 S610 190 740 226 S910 206 1000 230 V340 H0Z" fill="#75697b" opacity=".8"/>
-  <path d="M0 292 C160 258 320 284 500 268 S820 262 1000 284 V340 H0Z" fill="#514d5f"/>
-  <rect y="322" width="1000" height="118" fill="url(#chao)"/>
-  <path id="faixa" d="M-200 420 H1300" stroke="#c9c6bd" stroke-width="5" stroke-dasharray="70 60" opacity=".8"/>
   <ellipse cx="502" cy="371" rx="462" ry="17" fill="url(#sombra)"/>
   <path id="fxB" d="M104 224 L-60 272 V372 L96 248Z" fill="url(#fx)"/><path id="fxA" d="M104 220 L-60 130 V340 L96 248Z" fill="url(#fx)"/>
   <!-- caixas de roda -->
@@ -147,21 +143,18 @@ nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}
  </svg>
  <img id="foto" alt="Foto do seu carro" hidden>
  <div id="cores" role="group" aria-label="Cor do carro"></div>
- <span class="tag" style="left:76%" id="tgT">Tanque</span><span class="tag" style="left:25%" id="tgM">Motor</span>
+ <svg id="real" viewBox="0 0 1340 610" role="img" aria-label="Peugeot 208 de lado, com luzes e portas conforme as leituras" hidden></svg>
  </div>
- <div class="instr">
-  <div class="pan"><span class="big" id="vVel">–</span><span class="mut">km/h</span><svg id="bVel" aria-hidden="true"></svg></div>
-  <div class="pan"><span class="big" id="vRpm">–</span><span class="mut">rpm · marcha <b id="vMar" style="color:var(--ink);font-size:20px">–</b></span><svg id="bRpm" aria-hidden="true"></svg></div>
- </div>
+ <div class="mos mR"><svg id="gRpm" viewBox="0 0 220 188" role="img" aria-label="Conta-giros"></svg></div>
+ <div id="abertos" hidden></div>
 </div>
 <div id="alertas" aria-live="polite"></div>
-<div class="ft"><p class="mut"><span id="avsim">Valores simulados até o adaptador ser conectado.</span> <span id="avdes">Desenho de um hatch compacto nas proporções do carro, não é réplica do modelo.</span></p><label>Usar foto do meu carro<input type="file" id="arqf" accept="image/*"></label><button id="semfoto" hidden>Voltar ao desenho</button></div><p class="mut" id="msgf" role="status"></p>
-
-<h2>Níveis e temperaturas</h2>
 <div class="niveis" id="niveis"></div>
+<div class="ft"><p class="mut"><span id="avsim">Valores simulados até o adaptador ser conectado.</span> <span id="avdes">Desenho de um hatch compacto, não é réplica do modelo.</span></p><label>Trocar a foto do carro<input type="file" id="arqf" accept="image/*"></label><button id="semfoto" hidden></button></div><p class="mut" id="msgf" role="status"></p>
+
 
 <style>
-.gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px}
+.gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}@media(min-width:660px) and (max-width:990px){.gr figure:last-child:nth-child(odd){grid-column:1/-1}}
 .gr figure{margin:0;position:relative}.gr figcaption{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:space-between;align-items:baseline;margin-bottom:6px;font-weight:600}
 .leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;font-weight:500;color:var(--mut)}.leg i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}.leg b{color:var(--ink)}
 .gr svg{width:100%;height:170px;display:block;touch-action:pan-y}
@@ -177,7 +170,7 @@ nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}
 .cx svg{width:100%;max-height:360px;display:block}
 #itens{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:0 28px;align-content:start;margin:0}
 #itens div{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}#itens span{color:var(--mut)}#itens b{font-weight:600;flex:none;display:flex;gap:7px;align-items:center}
-@media(max-width:640px){.cx{grid-template-columns:minmax(0,1fr)}.cx svg{max-height:280px}}
+@media(max-width:900px){.cx{grid-template-columns:minmax(0,1fr)}.cx svg{max-height:260px}}
 </style>
 <div id="secIt"><h2>Portas, vidros e luzes</h2>
 <p class="mut" id="notaIt"></p>
@@ -222,11 +215,12 @@ nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}
 
 <!-- CONEXAO -->
 <section id="t-conexao" hidden>
-<style>#log{height:240px;overflow:auto;font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.pas{padding-left:22px;max-width:70ch}.pas li{margin-bottom:8px}</style>
+<style>#lk{display:inline-block;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none;border-radius:10px;padding:11px 18px}#log{height:240px;overflow:auto;font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.pas{padding-left:22px;max-width:70ch}.pas li{margin-bottom:8px}</style>
 <h2>Conectar o ELM327</h2>
+<div id="fora" class="pan" hidden><h3 style="font-size:20px;margin-bottom:8px">Para conectar, abra o painel no Chrome</h3><p>Aqui dentro do Claude o Bluetooth é bloqueado, por isso a lista de aparelhos não aparece. No Chrome do computador ela abre.</p><p><a id="lk" href="https://odeidemoreirajunior.github.io/painel-208/#conexao" target="_blank" rel="noopener">Abrir no navegador</a></p><p class="mut" style="margin:0">Se abrir no Safari, copie o endereço para o Chrome: odeidemoreirajunior.github.io/painel-208</p></div>
 <p id="amb" role="status" class="pan" style="font-weight:600"></p>
 <div id="botoes" style="display:flex;flex-wrap:wrap;gap:10px;margin:14px 0"><button class="pri" id="cser">Bluetooth clássico (PC ou Mac)</button><button id="cble">Bluetooth BLE (iPhone ou BLE)</button><button id="desc" hidden>Desconectar</button></div>
-<h3>No iPhone</h3><ol class="pas">
+<h3 style="margin-top:24px">No iPhone</h3><ol class="pas">
 <li>Com o carro parado, encaixe o adaptador e ligue a ignição.</li>
 <li>Se ele aparecer como conectado nos ajustes de Bluetooth, desconecte lá.</li>
 <li>Abra esta página no aplicativo Bluefy. No Safari e no Chrome do iPhone o Bluetooth não é liberado.</li>
@@ -302,7 +296,7 @@ function item(k){ // null = carro não informa
 const sim={s:0,v:0,ect:58,oil:44,atf:40,fuel:63,freando:false};
 const CID=[0,0,38,42,55,30,0,48,60,46,20,0];
 function simIni(){Object.assign(sim,{s:0,v:0,ect:58,oil:44,atf:40,fuel:63});limpa();const c=$('cen').value;
-  B={farolB:c!=='parado'};if(c==='parado')Object.assign(B,{pDE:true,mala:true,vDE:true,vTD:true});if(c==='cidade')B.vDE=true;
+  B={farolB:c!=='parado'};if(c==='parado')Object.assign(B,{pDD:true,mala:true,vTD:true});if(c==='cidade')B.vDD=true;
   const t0=Date.now()-300000;for(let i=0;i<300;i++){simPasso(1,t0+i*1000);agora=t0+i*1000;deriva(1);grava(agora)}
   simDtc()}
 function simPasso(dt,t){
@@ -378,7 +372,7 @@ async function abreBle(){
   return{escreve:s=>es.properties.writeWithoutResponse&&es.writeValueWithoutResponse?es.writeValueWithoutResponse(en.encode(s)):es.writeValueWithResponse?es.writeValueWithResponse(en.encode(s)):es.writeValue(en.encode(s)),fecha:async()=>gt.disconnect()}}
 async function caiu(){await fecha();situ('Conexão perdida');aviso('A conexão com o adaptador caiu. Conecte de novo quando quiser.')}
 async function conecta(ab){try{porta=await ab();$('cser').hidden=$('cble').hidden=true;$('desc').hidden=false;aviso('Adaptador conectado.');await inicia()}
-  catch(e){if(e.name==='NotFoundError'){aviso('Nenhum adaptador foi escolhido. Se a lista veio vazia, ele pode não ser BLE ou estar conectado em outro aparelho.');return}await fecha();if(modo==='vivo')situ('Falha na conexão');aviso('Não deu para conectar: '+e.message)}}
+  catch(e){if(e.name==='NotFoundError'){aviso(CEL?'Nenhum adaptador foi escolhido. Se a lista veio vazia, ele pode não ser BLE ou estar conectado em outro aparelho.':'Nenhum adaptador foi escolhido. Se ele não estava na lista: pareie nos ajustes de Bluetooth do computador, confira se não está conectado em outro celular e, no Mac, permita o Bluetooth para o Chrome em Ajustes do Sistema, Privacidade e Segurança. Depois clique de novo.');return}await fecha();if(modo==='vivo')situ('Falha na conexão');aviso(/open/i.test(e.message)?'O computador achou o adaptador, mas não abriu a conexão. Desligue o Bluetooth do celular que já conectou nele, tire e encaixe o adaptador, e tente de novo.':'Não deu para conectar: '+e.message)}}
 const DENTRO=window.top!==window.self,CEL=/iPhone|iPad|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent)),temS=()=>!!navigator.serial,temB=()=>!!navigator.bluetooth;
 const SEMB=CEL?'Este navegador não liberou o Bluetooth. No iPhone, abra este mesmo endereço no aplicativo Bluefy e permita o Bluetooth quando ele pedir.':'Este navegador não tem acesso a Bluetooth. Abra no Chrome ou no Edge do computador.';
 const aviso=t=>$('amb').textContent=t;
@@ -411,7 +405,8 @@ const NV=[
  {id:'tatf',n:'Óleo do câmbio',a:20,b:140,e:[[40,'40°'],[80,'80°'],[120,'120°']],un:'°C',s:v=>v>=125?['crit','Muito quente']:v>=110?['warn','Quente']:v<45?['mut','Aquecendo']:['ok','Normal']},
  {id:'volt',n:'Bateria',a:10,b:16,d:1,e:[[12,'12'],[13.5,'13,5'],[15,'15']],un:'V',s:v=>v>15.2?['warn','Tensão alta']:val('rpm')>500?v<12.8?['warn','Não está carregando']:['ok','Carregando']:v<11.8?['warn','Baixa']:['ok','Em repouso']}];
 const nval=n=>val(n.id)??(n.alt?val(n.alt):null), cor=s=>s==='mut'?'var(--mut)':`var(--${s})`;
-$('niveis').innerHTML=NV.map((n,i)=>`<div class="pan niv" id="n${i}"><h3>${n.n}</h3><div class="v"></div><div class="tubo"><div><div class="f"></div></div><div class="esc">${n.e.map(([p,l])=>`<span style="bottom:${clamp((p-n.a)/(n.b-n.a)*100,5,94)}%">${l}</span>`).join('')}</div></div><div class="s"><i class="dot"></i><span></span></div></div>`).join('');
+const ZN={tmot:[[70,'s1'],[106,'ok'],[115,'warn'],[130,'crit']],toil:[[65,'s1'],[122,'ok'],[135,'warn'],[150,'crit']],poil:[[1,'crit'],[6,'ok']],tatf:[[45,'s1'],[110,'ok'],[125,'warn'],[140,'crit']],volt:[[11.8,'warn'],[15.2,'ok'],[16,'warn']]};
+$('niveis').innerHTML=NV.map((n,i)=>`<div class="pan niv" id="n${i}"><h3>${n.n}</h3><div class="v"></div>${n.id==='comb'?`<div class="seg">${'<i></i>'.repeat(10)}</div><div class="esc"><span>Vazio</span><span id="auton"></span><span>Cheio</span></div>`:`<div class="zona">${ZN[n.id].map(([b,c],k,z)=>`<i style="flex:${b-(k?z[k-1][0]:n.a)} 1 0;background:var(--${c})"></i>`).join('')}<u></u></div>`}<div class="s"><i class="dot"></i><span></span></div></div>`).join('');
 
 /* ---------- vista de cima ---------- */
 $('topo').innerHTML=`<defs><linearGradient id="tl" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".4"/><stop offset=".22" stop-color="#fff" stop-opacity=".25"/><stop offset=".5" stop-color="#fff" stop-opacity=".08"/><stop offset=".78" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient><linearGradient id="tf" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#f2c84b" stop-opacity=".8"/><stop offset="1" stop-color="#f2c84b" stop-opacity="0"/></linearGradient></defs>
@@ -432,6 +427,7 @@ const CORES=[['Branco','#f0f1ef'],['Prata','#c3c9cc'],['Cinza','#7b8389'],['Pret
 const pintaCor=h=>{$('tinta').setAttribute('fill',h);document.documentElement.style.setProperty('--tinta',h);$$('#cores button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===h));st.set('cor',h)};
 $('cores').innerHTML=CORES.map(([n,c])=>`<button data-c="${c}" aria-label="${n}" title="${n}"><i style="background:${c}"></i></button>`).join('');
 $('cores').onclick=e=>{const b=e.target.closest('button');if(b)pintaCor(b.dataset.c)};
+const CARRO=/*CARRO*/'';
 const rep=(e,p)=>{e.style.transform=`translateY(${p}px)`};
 for(const i of['gD','gT'])$(i).style.transition='transform .6s';
 function pintaCarro(){
@@ -441,26 +437,38 @@ function pintaCarro(){
   $('lan').setAttribute('fill',I.freioL?'#ff2b2b':I.farolB?'#c9252a':'#7a1a1c');$('fxL').setAttribute('opacity',I.freioL?.8:0);
   for(const l of['tlE','tlD'])$(l).setAttribute('fill',I.freioL?'#ff2b2b':I.farolB?'#c9252a':'#7a1a1c');
   $('re').setAttribute('fill',I.reL?'#fff':'#a5a5a0');
-  for(const i of['sF','sT'])$(i).setAttribute('fill',I.setaE&&pisca?'#ffa51f':'#8a6a48');
+  for(const i of['sF','sT'])$(i).setAttribute('fill',I.setaD&&pisca?'#ffa51f':'#8a6a48');
   $('tsE').setAttribute('fill',I.setaE&&pisca?'#ffa51f':'#8a6a48');$('tsD').setAttribute('fill',I.setaD&&pisca?'#ffa51f':'#8a6a48');
-  rep($('gD'),I.vDE?82:0);rep($('gT'),I.vTE?78:0);
-  for(const[l,k]of[['lD','pDE'],['lT','pTE']]){$(l).setAttribute('stroke',I[k]?'#ff4b3e':'#0009');$(l).setAttribute('stroke-width',I[k]?5:2)}
+  rep($('gD'),I.vDD?82:0);rep($('gT'),I.vTD?78:0);
+  for(const[l,k]of[['lD','pDD'],['lT','pTD']]){$(l).setAttribute('stroke',I[k]?'#ff4b3e':'#0009');$(l).setAttribute('stroke-width',I[k]?5:2)}
   for(const q of['DE','DD','TE','TD']){const g=$('tp'+q);g.style.transform=I['p'+q]?`rotate(${g.dataset.s*50}deg)`:'';g.firstChild.setAttribute('fill',I['p'+q]?'#ff4b3e':'var(--tinta)');$('tv'+q).setAttribute('fill',I['v'+q]?'var(--bg)':'#3e5058');$('tv'+q).setAttribute('stroke-dasharray',I['v'+q]?'4 3':'')}
   for(const[e,k]of[['tcapo','capo'],['tmala','mala']])$(e).setAttribute('fill',I[k]?'#ff4b3e':'#0000');
   for(const[k,,t]of IT){const b=$('i-'+k),v=I[k];b.hidden=v==null;b.querySelector('i').style.background=!v?'var(--line)':t==='luz'?'var(--s1)':'var(--warn)';b.querySelector('em').textContent=t==='luz'?(v?'Acesa':'Apagada').replace(/a$/,/^farol/.test(k)?'o':'a'):/^v|capo|mala/.test(k)?(v?'Aberto':'Fechado'):(v?'Aberta':'Fechada')}
   $('secIt').hidden=!IT.some(([k])=>I[k]!=null);
-  const c=val('comb'),t=val('tmot');$('tgT').textContent='Tanque '+(c==null?'–':fmt(c)+'%');$('tgM').textContent='Motor '+(t==null?'–':fmt(t)+' °C');
+  if(CARRO)for(const e of real.querySelectorAll('[data-f]')){const k=e.dataset.f;e.classList.toggle('on',k==='setaD'?!!(I.setaD&&pisca):k==='farol'?!!(I.farolB||I.farolA):!!I[k])}
+  const ab=IT.filter(([k,,t])=>t!=='luz'&&I[k]),tx=ab.map(([k,n])=>`<span><i class="dot"></i>${n} ${k[0]==='p'?'aberta':'aberto'}</span>`).join('');$('abertos').hidden=!ab.length;if(pintaCarro.u!==tx)$('abertos').innerHTML=pintaCarro.u=tx;
 }
-const parado=matchMedia('(prefers-reduced-motion:reduce)');let ang=0,des=0,ut=0;
-const quadro=t=>{const dt=Math.min(.1,(t-ut)/1000);ut=t;const v=val('vel')||0;if(v>0&&aba==='painel'&&!parado.matches){ang=(ang+Math.min(v,70)*9*dt)%360;des=(des+v*7*dt)%130;for(const r of rodas)r.setAttribute('transform',`rotate(${-ang})`);$('faixa').setAttribute('transform',`translate(${des} 0)`)}requestAnimationFrame(quadro)};
+const real=$('real');
+if(CARRO){const V=['#ff4b3e','fill-opacity=".22" stroke="#ff4b3e" stroke-width="6" stroke-linejoin="round"'],w='fill="#e9f3f7" fill-opacity=".62" stroke="#fff" stroke-width="4" stroke-dasharray="14 9"';
+ real.innerHTML=`<defs><radialGradient id="rv"><stop offset="0" stop-color="#ff2a20" stop-opacity=".95"/><stop offset=".35" stop-color="#ff2a20" stop-opacity=".5"/><stop offset="1" stop-color="#ff2a20" stop-opacity="0"/></radialGradient><radialGradient id="rb"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#fff3c4" stop-opacity=".85"/><stop offset="1" stop-color="#ffe9a0" stop-opacity="0"/></radialGradient><radialGradient id="ra"><stop offset="0" stop-color="#ffa51f"/><stop offset="1" stop-color="#ffa51f" stop-opacity="0"/></radialGradient>
+ <clipPath id="w1"><circle cx="219" cy="472" r="80"/></clipPath><clipPath id="w2"><circle cx="1057.5" cy="475" r="80"/></clipPath></defs><image id="ft0" width="1340" height="610" href="${CARRO}"/>
+ <g clip-path="url(#w1)"><use href="#ft0" class="rf" data-c="219 472"/></g><g clip-path="url(#w2)"><use href="#ft0" class="rf" data-c="1057.5 475"/></g>
+ <path data-f="vTD" d="M357 130 Q440 121 524 122 L531 232 L359 224Z" ${w}/><path data-f="vDD" d="M588 126 C680 128 760 155 836 204 L818 214 L816 247 L601 236Z" ${w}/>
+ <path data-f="pTD" d="M290 215 L289 160 Q296 128 350 121 L546 112 L570 238 L577 468 L402 462 C366 440 352 396 334 340 C318 290 290 262 285 224Z" fill="${V[0]}" ${V[1]}/><path data-f="pDD" d="M552 112 C680 116 800 168 908 256 Q934 268 934 300 C936 360 922 430 906 475 L579 470 L571 238Z" fill="${V[0]}" ${V[1]}/>
+ <path data-f="mala" d="M166 122 L198 136 L100 216 L56 238 L26 362 L44 470" fill="none" stroke="#ff4b3e" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><path data-f="capo" d="M985 246 C1090 256 1200 280 1262 322" fill="none" stroke="#ff4b3e" stroke-width="8" stroke-linecap="round"/>
+ <ellipse data-f="freioL" cx="108" cy="250" rx="120" ry="84" fill="url(#rv)"/><g data-f="farol"><ellipse cx="1214" cy="324" rx="96" ry="66" fill="url(#rb)"/><ellipse cx="1246" cy="415" rx="40" ry="74" fill="url(#rb)" opacity=".8"/></g><circle data-f="setaD" cx="1240" cy="345" r="60" fill="url(#ra)"/><circle data-f="reL" cx="84" cy="262" r="42" fill="url(#rb)"/>`}
+const rodasF=$$('.rf',real);
+const parado=matchMedia('(prefers-reduced-motion:reduce)');let ang=0,ut=0;
+const quadro=t=>{const dt=Math.min(.1,(t-ut)/1000);ut=t;const v=val('vel')||0;if(v>0&&aba==='painel'&&!parado.matches){ang=(ang+Math.min(v,70)*9*dt)%360;for(const r of rodas)r.setAttribute('transform',`rotate(${-ang})`);for(const r of rodasF)r.setAttribute('transform',`rotate(${ang} ${r.dataset.c})`)}requestAnimationFrame(quadro)};
 const rodas=$$('.rd');
 
 /* ---------- foto do carro (fica só neste navegador) ---------- */
-function mostraFoto(u){const f=$('foto');f.hidden=!u;if(u)f.src=u;else f.removeAttribute('src');$('cores').hidden=!!u;$('semfoto').hidden=!u;$('avdes').hidden=!!u;document.querySelector('.cena').classList.toggle('comfoto',!!u)}
+const FK=CARRO?'foto208':'foto';
+function mostraFoto(u){const f=$('foto'),d=!u&&!CARRO;f.hidden=!u;if(u)f.src=u;else f.removeAttribute('src');document.querySelector('.studio').classList.toggle('liso',!!u||!CARRO);real.toggleAttribute('hidden',!!u||!CARRO);$('des').toggleAttribute('hidden',!d);$('cores').hidden=$('avdes').hidden=!d;$('semfoto').hidden=!u;$('semfoto').textContent=CARRO?'Voltar à imagem do 208':'Voltar ao desenho'}
 $('arqf').onchange=async e=>{const a=e.target.files[0];e.target.value='';if(!a)return;$('msgf').textContent='';
-  try{const u=URL.createObjectURL(a),im=new Image();im.src=u;await im.decode();const k=Math.min(1,1400/im.naturalWidth),c=document.createElement('canvas');c.width=im.naturalWidth*k;c.height=im.naturalHeight*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);const d=c.toDataURL('image/jpeg',.82);mostraFoto(d);st.set('foto',d)}
+  try{const u=URL.createObjectURL(a),im=new Image();im.src=u;await im.decode();const k=Math.min(1,1400/im.naturalWidth),c=document.createElement('canvas');c.width=im.naturalWidth*k;c.height=im.naturalHeight*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);const d=c.toDataURL('image/jpeg',.82);mostraFoto(d);st.set(FK,d)}
   catch{$('msgf').textContent='Não consegui abrir essa imagem. Use uma foto JPG ou PNG.'}};
-$('semfoto').onclick=()=>{mostraFoto('');st.set('foto','')};mostraFoto(st.get('foto',''));
+$('semfoto').onclick=()=>{mostraFoto('');st.set(FK,'')};mostraFoto(st.get(FK,''));
 
 /* ---------- gráficos ---------- */
 const G={vel:['Velocidade','km/h',0,[['vel','Velocidade']],0,60],rpm:['Rotação','rpm',0,[['rpm','Rotação']],0,3000],temps:['Temperaturas','°C',0,[['tmot','Motor'],['toil','Óleo'],['tatf','Câmbio']],null,20],
@@ -484,8 +492,12 @@ function desenha(o){const w=o.svg.clientWidth,h=170;if(!w)return;const[,un,dec,s
   if(o.mx!=null&&R.length){const r=R.reduce((q,z)=>Math.abs(x(z.t)-o.mx)<Math.abs(x(q.t)-o.mx)?z:q);s+=`<line x1="${x(r.t)}" x2="${x(r.t)}" y1="${Y1}" y2="${Y0}" stroke="var(--mut)"/>`;ser.forEach(([k],i)=>{if(r[k]!=null)s+=`<circle cx="${x(r.t)}" cy="${y(r[k])}" r="4.5" fill="${cs[i]}" stroke="var(--pan)" stroke-width="2"/>`});
     o.tip.hidden=false;o.tip.innerHTML=ser.map(([k,n])=>`<b>${fmt(r[k],dec)} ${un}</b> ${n}`).join('<br>')+'<br>'+new Date(r.t).toLocaleTimeString('pt-BR');o.tip.style.top='44px';o.tip.style.left=clamp(x(r.t)+24,8,Math.max(8,o.f.clientWidth-o.tip.offsetWidth-8))+'px'}
   o.svg.innerHTML=s}
-function barra(id,v,max,verm,passo){const e=$(id),w=e.clientWidth;if(!w)return;let s=`<rect width="${w}" height="10" rx="5" fill="var(--line)"/>`;if(verm)s+=`<rect x="${verm/max*w}" width="${w-verm/max*w}" height="10" rx="5" fill="var(--crit)" opacity=".45"/>`;
-  s+=`<rect width="${clamp((v||0)/max,0,1)*w}" height="10" rx="5" fill="${verm&&v>verm?'var(--crit)':'var(--s1)'}"/>`;if(w<230&&max===200)passo=100;for(let i=0;i<=max;i+=passo)s+=`<text x="${i/max*w}" y="25" font-size="13" fill="var(--mut)" text-anchor="${i?i===max?'end':'middle':'start'}">${max>1000?i/1000:i}</text>`;e.innerHTML=s}
+function arco(id,v,max,verm,passo,div,un,ex){const C=110,Y=108,A=x=>(150+240*x/max)*Math.PI/180,P=(x,q)=>(C+q*Math.cos(A(x))).toFixed(1)+' '+(Y+q*Math.sin(A(x))).toFixed(1),
+  seg=(a,b,c,w)=>`<path d="M${P(a,92)}A92 92 0 ${(b-a)/max>.75?1:0} 1 ${P(b,92)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+  let s=seg(0,max,'#b9bec3',11);if(verm)s+=seg(verm,max,'#e29a9b',11);if(v>0)s+=seg(0,Math.min(v,max),verm&&v>verm?'#dc3c3d':'#257de0',11);
+  for(let i=0;i<=max;i+=passo){const[x,y]=P(i,72).split(' ');s+=`<text x="${x}" y="${+y+5}" text-anchor="middle" font-size="15" fill="#4c5156">${i/div}</text>`}
+  s+=`<text x="${C}" y="118" text-anchor="middle" font-size="${v>=1000?42:58}" font-weight="600" fill="#17191b">${fmt(v)}</text><text x="${C}" y="140" text-anchor="middle" font-size="16" fill="#4c5156">${un}</text>`;
+  if(ex)s+=`<text x="${C}" y="172" text-anchor="middle" font-size="19" font-weight="600" fill="#17191b">${ex}</text>`;$(id).innerHTML=s}
 
 /* ---------- pintura ---------- */
 for(const e of $$('[data-k]'))e.innerHTML=e.dataset.k.split(',').map(k=>`<div class="pan"><span>${XD[k]?.[0]??S[k].nome}</span><b data-v="${k}"></b></div>`).join('');
@@ -500,9 +512,11 @@ function alertas(){const o=[];for(const n of NV){const v=nval(n);if(v==null)cont
   const N={crit:'Crítico',warn:'Atenção',mut:'Aguarde',ok:'Tudo certo'};$('alertas').innerHTML=(o.length?o:[['ok','Nenhum alerta nas leituras disponíveis.']]).map(([s,t])=>`<div class="al"><i class="dot" style="background:${cor(s)}"></i><b>${N[s]}</b><span>${t}</span></div>`).join('')}
 let aba='painel';
 function pinta(){
-  if(aba==='painel'){$('vVel').textContent=fmt(val('vel'));$('vRpm').textContent=fmt(val('rpm')==null?null:Math.round(val('rpm')/10)*10);const m=val('marcha');$('vMar').textContent=m==null?'–':m===0?'P/N':fmt(m);
-    barra('bVel',val('vel'),200,0,40);barra('bRpm',val('rpm'),7000,6000,1000);alertas();pintaCarro();
-    NV.forEach((n,i)=>{const e=$('n'+i),v=nval(n),[s,t]=v==null?['mut','Sem leitura']:n.s(v);e.querySelector('.v').innerHTML=fmt(v,n.d||0)+` <small>${n.un}</small>`;const f=e.querySelector('.f');f.style.height=v==null?0:clamp((v-n.a)/(n.b-n.a)*100,2,100)+'%';f.style.background=s==='crit'||s==='warn'?cor(s):'var(--s1)';e.querySelector('.s i').style.background=cor(s);e.querySelector('.s span').textContent=t})}
+  if(aba==='painel'){const m=val('marcha'),g=val('rpm');arco('gVel',val('vel'),200,0,50,1,'km/h');arco('gRpm',g==null?null:Math.round(g/10)*10,7000,6000,1000,1000,'rpm','Marcha '+(m==null?'–':m===0?'P/N':fmt(m)));
+    alertas();pintaCarro();
+    NV.forEach((n,i)=>{const e=$('n'+i),v=nval(n),[s,t]=v==null?['mut','Sem leitura']:n.s(v);e.querySelector('.v').innerHTML=fmt(v,n.d||0)+` <small>${n.un}</small>`;e.querySelector('.s i').style.background=cor(s);e.querySelector('.s span').textContent=t;
+      if(n.id==='comb'){e.querySelectorAll('.seg i').forEach((x,k)=>x.style.background=v!=null&&v>k*10+1?(s==='ok'?'var(--s1)':cor(s)):'');$('auton').textContent=X.autonomia?'cerca de '+fmt(X.autonomia)+' km':''}
+      else{const u=e.querySelector('u');u.hidden=v==null;if(v!=null)u.style.left=clamp((v-n.a)/(n.b-n.a)*100,1.5,98.5)+'%';let a=0;ZN[n.id].forEach(([b],k)=>{const on=v!=null&&!a&&(v<b||k===ZN[n.id].length-1);if(on)a=1;e.querySelectorAll('.zona>i')[k].className=on?'on':''})}})}
   if(aba==='falhas')pintaPronto();
   if(aba==='dados')for(const d of D){const r=$('tb').querySelector(`[data-r=${d.id}]`).cells;r[1].textContent=texto(d.id);const nm=d.id!=='mil'&&d.min!=null;r[2].textContent=nm?fmt(d.min,d.dec):'–';r[3].textContent=nm?fmt(d.max,d.dec):'–';r[5].textContent=modo==='sim'?(d.v==null?'A testar':'Simulado'):d.sit==='nao'?'Não disponível':d.v==null?'Testando':val(d.id)==null?'Sem resposta':'Lido'}
   for(const b of $$(`#t-${aba} [data-v]`))b.textContent=texto(b.dataset.v);
@@ -522,10 +536,10 @@ let pedeDtc=false;async function relê(){pedeDtc=true}
 const leOrig=le;le=async d=>{if(pedeDtc){pedeDtc=false;await leDtc()}return leOrig(d)};
 $('cser').onclick=()=>temS()?conecta(abreSerial):aviso('Este navegador não abre Bluetooth clássico. Use o Chrome ou o Edge no computador.');$('cble').onclick=()=>temB()?conecta(abreBle):aviso(SEMB);
 $('desc').onclick=async()=>{await fecha();modo='sim';simIni();situ('Simulação');aviso('Desconectado. O painel voltou para a simulação.');pinta()};
-function ambiente(){if(porta||modo!=='sim')return;const s=temS(),b=temB();$('botoes').hidden=DENTRO;$('cser').hidden=CEL&&!s;
+function ambiente(){if(porta||modo!=='sim')return;const s=temS(),b=temB();$('botoes').hidden=$('amb').hidden=DENTRO;$('fora').hidden=!DENTRO;$('cser').hidden=CEL&&!s;
  aviso(DENTRO?'Dentro do Claude o navegador não libera o Bluetooth, então aqui funciona a simulação.':s?'Bluetooth liberado neste navegador. Escolha o tipo do seu adaptador.':b?'Bluetooth liberado neste navegador. Toque no botão para ver a lista de aparelhos.':SEMB)}
 ambiente();for(const t of[500,1500,3000,6000])setTimeout(()=>{if(temB()!==ambiente.b){ambiente.b=temB();ambiente()}},t);
-pintaCor(st.get('cor','#c3c9cc'));simIni();situ('Simulação');vai(st.get('aba','painel'));
+pintaCor(st.get('cor','#c3c9cc'));simIni();situ('Simulação');vai(location.hash.slice(1)||st.get('aba','painel'));
 let ult=Date.now();setInterval(()=>{const t=Date.now(),dt=Math.min(3,(t-ult)/1000);ult=t;agora=t;if(modo==='sim')simPasso(dt,t);deriva(dt);if(modo==='sim'||vivo)grava(t);pinta()},1000);
 setInterval(()=>{if(aba==='painel'&&(item('setaE')||item('setaD')))pintaCarro()},250);
 const roG=new ResizeObserver(()=>pinta());roG.observe($('tabs'));requestAnimationFrame(quadro);
